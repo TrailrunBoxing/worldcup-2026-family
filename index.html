@@ -1,0 +1,2402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Cup 2026 — Family Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --pitch: #1a3a1a;
+  --pitch-mid: #1e4a1e;
+  --pitch-light: #24602a;
+  --gold: #f0c040;
+  --gold-dim: #c89a20;
+  --cream: #f5f0e8;
+  --cream-dark: #e8e0d0;
+  --red: #d94040;
+  --red-dark: #a82020;
+  --ink: #0d1a0d;
+  --muted: #7a9a7a;
+  --card-bg: rgba(255,255,255,0.06);
+  --card-border: rgba(255,255,255,0.10);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--pitch);
+  color: var(--cream);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(255,255,255,0.03) 79px, rgba(255,255,255,0.03) 80px),
+    repeating-linear-gradient(0deg, transparent, transparent 79px, rgba(255,255,255,0.03) 79px, rgba(255,255,255,0.03) 80px);
+  pointer-events: none;
+  z-index: 0;
+}
+body::after {
+  content: '';
+  position: fixed;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.04);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 0;
+}
+.app { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 0 16px 80px; }
+
+header {
+  text-align: center;
+  padding: 40px 0 32px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  margin-bottom: 32px;
+}
+.trophy { font-size: 48px; display: block; margin-bottom: 8px; filter: drop-shadow(0 0 20px rgba(240,192,64,0.4)); }
+header h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(42px, 8vw, 72px);
+  letter-spacing: 0.04em;
+  color: var(--gold);
+  line-height: 0.9;
+  text-shadow: 0 2px 20px rgba(240,192,64,0.25);
+}
+header .subtitle {
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+
+/* Setup overlay */
+#setup-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,0.85);
+  display: flex; align-items: center; justify-content: center;
+}
+#setup-overlay .setup-box {
+  background: var(--pitch); border: 1px solid var(--card-border);
+  border-radius: 16px; padding: 32px; max-width: 400px; width: 90%;
+  text-align: center;
+}
+#setup-overlay h2 { font-family: 'Bebas Neue', sans-serif; color: var(--gold); font-size: 28px; margin-bottom: 8px; }
+#setup-overlay p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+#setup-overlay .player-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+#setup-overlay .player-btn {
+  padding: 14px; border-radius: 10px; border: 1px solid var(--card-border);
+  background: var(--card-bg); color: var(--cream); font-family: 'DM Sans', sans-serif;
+  font-size: 15px; cursor: pointer; transition: all 0.15s;
+}
+#setup-overlay .player-btn:hover { background: rgba(240,192,64,0.12); border-color: var(--gold-dim); }
+
+nav {
+  display: flex; gap: 4px; background: rgba(0,0,0,0.25); border: 1px solid var(--card-border);
+  border-radius: 12px; padding: 4px; margin-bottom: 28px; flex-wrap: wrap;
+}
+nav button {
+  flex: 1; min-width: 70px; padding: 10px 6px; border: none; background: transparent;
+  color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+  cursor: pointer; border-radius: 8px; transition: all 0.2s; white-space: nowrap;
+}
+nav button.active { background: var(--gold); color: var(--ink); }
+nav button:not(.active):hover { background: rgba(255,255,255,0.07); color: var(--cream); }
+
+.section { display: none; animation: fadeIn 0.3s ease; }
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+
+.card {
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  border-radius: 16px; padding: 24px; margin-bottom: 16px; backdrop-filter: blur(8px);
+}
+.card-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 0.05em; color: var(--gold); margin-bottom: 4px; }
+.card-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; font-style: italic; }
+
+.current-player-banner {
+  background: rgba(240,192,64,0.1); border: 1px solid rgba(240,192,64,0.25);
+  border-radius: 10px; padding: 10px 16px; margin-bottom: 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.current-player-banner .name { font-weight: 600; color: var(--gold); font-size: 14px; }
+.current-player-banner .switch-btn {
+  padding: 5px 12px; border-radius: 6px; border: 1px solid var(--gold-dim);
+  background: transparent; color: var(--gold); font-size: 11px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+}
+
+label.field-label {
+  display: block; font-size: 12px; color: var(--muted); text-transform: uppercase;
+  letter-spacing: 0.1em; margin-bottom: 6px; margin-top: 14px;
+}
+select, input[type="text"] {
+  width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 8px; padding: 10px 12px; color: var(--cream); font-family: 'DM Sans', sans-serif;
+  font-size: 14px; appearance: none; -webkit-appearance: none;
+}
+select:focus, input:focus { outline: none; border-color: var(--gold-dim); }
+select option { background: #1a3a1a; color: var(--cream); }
+input[type="number"]::-webkit-inner-spin-button { opacity: 0; width: 0; }
+input[type="number"] { -moz-appearance: textfield; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px;
+  border-radius: 10px; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 500; transition: all 0.18s;
+}
+.btn-gold { background: var(--gold); color: var(--ink); font-weight: 600; }
+.btn-gold:hover { background: #f5cc50; transform: translateY(-1px); }
+.btn-outline { background: transparent; border: 1px solid var(--card-border); color: var(--cream); }
+.btn-outline:hover { background: rgba(255,255,255,0.07); }
+.btn-danger { background: rgba(217,64,64,0.15); border: 1px solid rgba(217,64,64,0.3); color: #f08080; }
+
+.badge {
+  display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; padding: 3px 10px; border-radius: 20px; margin-bottom: 12px;
+}
+.badge-gold { background: rgba(240,192,64,0.15); color: var(--gold); border: 1px solid rgba(240,192,64,0.3); }
+.badge-red { background: rgba(217,64,64,0.15); color: #f08080; border: 1px solid rgba(217,64,64,0.3); }
+.badge-blue { background: rgba(64,120,217,0.15); color: #80a8f0; border: 1px solid rgba(64,120,217,0.3); }
+
+.pred-section { margin-bottom: 28px; }
+.pred-section h3 { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 0.06em; color: var(--gold); margin-bottom: 12px; }
+
+.group-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 600px) { .group-grid { grid-template-columns: repeat(3, 1fr); } }
+.group-pick { background: rgba(0,0,0,0.2); border: 1px solid var(--card-border); border-radius: 10px; padding: 12px; }
+.group-pick label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+.match-card { display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,0.2); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; }
+.pts-tag { font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: var(--gold); white-space: nowrap; }
+
+.bonus-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 600px) { .bonus-grid { grid-template-columns: repeat(3, 1fr); } }
+.bonus-card { background: rgba(0,0,0,0.2); border: 1px solid var(--card-border); border-radius: 10px; padding: 14px; }
+.bonus-card h4 { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+.bonus-pts-label { font-size: 11px; color: var(--gold); margin-bottom: 8px; }
+
+.chaos-box {
+  background: rgba(217,64,64,0.08); border: 1px solid rgba(217,64,64,0.2);
+  border-radius: 12px; padding: 16px; margin-top: 16px;
+}
+.chaos-box h4 { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: #f08080; margin-bottom: 4px; }
+.chaos-box p { font-size: 12px; color: var(--muted); margin-bottom: 10px; font-style: italic; }
+
+.scoreboard-table { width: 100%; border-collapse: collapse; }
+.scoreboard-table th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--card-border); }
+.scoreboard-table td { padding: 14px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 15px; }
+.rank-num { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--muted); }
+.rank-1 .rank-num { color: var(--gold); }
+.rank-2 .rank-num { color: #c0c8d0; }
+.rank-3 .rank-num { color: #c08060; }
+.player-score-big { font-family: 'Bebas Neue', sans-serif; font-size: 28px; }
+.score-bar-wrap { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; margin-top: 4px; width: 100%; }
+.score-bar { height: 4px; border-radius: 2px; transition: width 0.6s ease; }
+
+.admin-section { margin-bottom: 24px; }
+.admin-section h3 { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 0.06em; color: var(--gold); margin-bottom: 12px; }
+.score-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04); flex-wrap: wrap; }
+.score-label { flex: 1; font-size: 13px; min-width: 120px; }
+.score-label small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+.phase-pills { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+.phase-pill { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; border: 1px solid rgba(255,255,255,0.1); color: var(--muted); }
+.phase-pill.done { background: rgba(64,217,120,0.1); border-color: rgba(64,217,120,0.3); color: #80f0a0; }
+.phase-pill.active { background: rgba(240,192,64,0.12); border-color: rgba(240,192,64,0.3); color: var(--gold); }
+
+.total-chip { flex: 1; min-width: 80px; background: rgba(0,0,0,0.2); border-radius: 10px; padding: 12px; text-align: center; }
+.total-chip .val { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: var(--gold); }
+.total-chip .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: var(--gold); color: var(--ink); padding: 12px 24px; border-radius: 10px;
+  font-weight: 500; font-size: 14px; z-index: 1000; transition: transform 0.3s ease; white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+.deadline-banner {
+  background: rgba(240,192,64,0.08); border: 1px solid rgba(240,192,64,0.2);
+  border-radius: 10px; padding: 12px 16px; font-size: 13px; color: var(--gold); margin-bottom: 20px;
+}
+
+hr { border: none; border-top: 1px solid rgba(255,255,255,0.06); margin: 20px 0; }
+
+.result-check { display: inline-block; width: 20px; height: 20px; border-radius: 50%; margin-right: 8px; font-size: 12px; line-height: 20px; text-align: center; font-weight: 600; }
+.check-correct { background: rgba(64,217,120,0.2); color: #80f0a0; }
+.check-wrong { background: rgba(217,64,64,0.15); color: #f08080; }
+.check-pending { background: rgba(255,255,255,0.06); color: var(--muted); }
+
+.sync-status { font-size: 11px; color: var(--muted); text-align: center; padding: 8px; }
+.sync-status.saving { color: var(--gold); }
+.sync-status.error { color: #f08080; }
+.sync-status.ok { color: #80f0a0; }
+
+.match-result-row { display:flex; align-items:center; gap:6px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.04); flex-wrap:nowrap; }
+.match-team { font-size:12px; min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.match-team.right { text-align:right; }
+.score-input { width:40px; text-align:center; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.12); border-radius:6px; padding:6px 4px; color:var(--cream); font-family:'Bebas Neue',sans-serif; font-size:18px; }
+.score-input:focus { outline:none; border-color:var(--gold-dim); }
+.score-dash { color:var(--muted); font-size:14px; margin:0 2px; }
+.group-block { background:rgba(0,0,0,0.15); border:1px solid var(--card-border); border-radius:12px; padding:14px; margin-bottom:12px; }
+.group-block-header { font-family:'Bebas Neue',sans-serif; font-size:18px; color:var(--gold); margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
+.standings-mini { margin-top:10px; border-top:1px solid rgba(255,255,255,0.06); padding-top:8px; }
+.standings-mini table { width:100%; border-collapse:collapse; font-size:11px; }
+.standings-mini th { color:var(--muted); font-size:9px; text-transform:uppercase; letter-spacing:0.08em; padding:3px 4px; text-align:center; }
+.standings-mini td { padding:3px 4px; text-align:center; }
+.standings-mini .pos-1 { color:var(--gold); font-weight:600; }
+.standings-mini .pos-2 { color:#80a8f0; font-weight:500; }
+
+@media (max-width: 480px) { .bonus-grid { grid-template-columns: 1fr; } }
+
+.bracket-wrap { overflow-x:auto; padding-bottom:16px; }
+.bracket-half { display:flex; gap:0; align-items:stretch; min-width:900px; }
+.bracket-round { display:flex; flex-direction:column; justify-content:space-around; min-width:180px; padding:4px; }
+.bracket-round-label { font-family:'Bebas Neue',sans-serif; font-size:13px; color:var(--gold); text-align:center; letter-spacing:0.1em; margin-bottom:6px; }
+.bm { background:rgba(0,0,0,0.25); border:1px solid var(--card-border); border-radius:8px; margin:4px 0; padding:8px 10px; font-size:12px; position:relative; }
+.bm.has-result { border-color: rgba(128,240,160,0.3); }
+.bm .bm-team { display:flex; justify-content:space-between; align-items:center; padding:2px 0; gap:6px; }
+.bm .bm-team .name { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bm .bm-team .score { font-family:'Bebas Neue',sans-serif; font-size:16px; min-width:20px; text-align:right; }
+.bm .bm-team.winner .name { color:var(--gold); font-weight:600; }
+.bm .bm-team.winner .score { color:#80f0a0; }
+.bm .bm-team.loser { opacity:0.5; }
+.bm .bm-date { font-size:9px; color:var(--muted); margin-bottom:4px; }
+.bm .bm-tbd { color:var(--muted); font-style:italic; padding:2px 0; }
+.bm .bm-rank { font-size:9px; color:var(--muted); }
+
+/* New connected bracket styles */
+.bmc { background:rgba(0,0,0,0.3); border:1px solid var(--card-border); border-radius:7px; padding:5px 8px; font-size:11px; width:100%; box-sizing:border-box; }
+.bmc-final { background:rgba(240,192,64,0.08); border-color:rgba(240,192,64,0.3) !important; }
+.bmc-meta { font-size:9px; color:var(--muted); margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bmc-pos { position:absolute; }
+.bm-row { display:flex; justify-content:space-between; align-items:center; padding:3px 0; border-bottom:1px solid rgba(255,255,255,0.05); gap:4px; }
+.bm-row:last-child { border-bottom:none; }
+.bm-name { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:11px; }
+.bm-score { font-family:'Bebas Neue',sans-serif; font-size:14px; min-width:16px; text-align:right; }
+.bm-winner .bm-name { color:var(--gold); font-weight:600; }
+.bm-winner .bm-score { color:#80f0a0; }
+.bm-loser { opacity:0.45; }
+.bk-half { position:relative; flex-shrink:0; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SETUP: Who are you? -->
+<div id="setup-overlay">
+  <div class="setup-box">
+    <span class="trophy">🏆</span>
+    <h2>Who Are You?</h2>
+    <p>Select your name to start predicting</p>
+    <div class="player-list" id="player-select-list"></div>
+  </div>
+</div>
+
+<header>
+  <span class="trophy">🏆</span>
+  <h1>World Cup 2026<br>Family Predictor</h1>
+  <p class="subtitle">48 Teams · 12 Groups · 104 Matches</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showSection('home')">🏠 Home</button>
+  <button onclick="showSection('schedule')">📅 Schedule</button>
+  <button onclick="showSection('bracket')">🏆 Bracket</button>
+  <button onclick="showSection('teams')">👥 Teams</button>
+  <button onclick="showSection('picks')">🎯 Picks</button>
+  <button onclick="showSection('bonus')">🔥 Bonus</button>
+  <button onclick="showSection('everyone')">👀 Everyone</button>
+  <button onclick="showSection('score')">⚽ Scoring</button>
+  <button onclick="showSection('table')">🏅 Table</button>
+</nav>
+
+<div id="home" class="section active"></div>
+<div id="schedule" class="section"></div>
+<div id="bracket" class="section"></div>
+<div id="teams" class="section"></div>
+<div id="picks" class="section"></div>
+<div id="bonus" class="section"></div>
+<div id="everyone" class="section"></div>
+<div id="score" class="section"></div>
+<div id="table" class="section"></div>
+
+</div>
+<div class="toast" id="toast"></div>
+<div class="sync-status" id="sync-status"></div>
+
+<script type="module">
+// =====================================================
+// SUPABASE CONFIG — Replace with your own values!
+// =====================================================
+const SUPABASE_URL = 'https://btkanorkhnxurfoihhcu.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_gN6XqglCT5z0J1fgFGgojQ_3AJ3mF7l';
+
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// =====================================================
+// DATA
+// =====================================================
+const PLAYERS = ['Issay','Mia','Sachi','Motoh'];
+const PLAYER_COLORS = ['var(--gold)','#f08080','#80a8f0','#80f0a0'];
+
+const GROUPS = {
+  A: ["Mexico","South Africa","South Korea","Czechia"],
+  B: ["Canada","Switzerland","Qatar","Bosnia"],
+  C: ["Brazil","Morocco","Haiti","Scotland"],
+  D: ["USA","Paraguay","Australia","Türkiye"],
+  E: ["Germany","Curaçao","Ivory Coast","Ecuador"],
+  F: ["Netherlands","Japan","Sweden","Tunisia"],
+  G: ["Belgium","Egypt","Iran","New Zealand"],
+  H: ["Spain","Cape Verde","Saudi Arabia","Uruguay"],
+  I: ["France","Senegal","Norway","Iraq"],
+  J: ["Argentina","Algeria","Austria","Jordan"],
+  K: ["Portugal","DR Congo","Uzbekistan","Colombia"],
+  L: ["England","Croatia","Ghana","Panama"],
+};
+const GROUP_KEYS = Object.keys(GROUPS);
+const ALL_TEAMS = GROUP_KEYS.flatMap(g => GROUPS[g]);
+
+// Generate all 6 match combos for a group of 4
+function getGroupMatches(g) {
+  const t = GROUPS[g];
+  return [
+    [t[0],t[1]], [t[0],t[2]], [t[0],t[3]],
+    [t[1],t[2]], [t[1],t[3]], [t[2],t[3]]
+  ];
+}
+
+// Calculate group standings from match results
+function calcGroupStandings(g, matchResults) {
+  const teams = GROUPS[g];
+  const stats = {};
+  teams.forEach(t => { stats[t] = { pts:0, gf:0, ga:0, gd:0, w:0, d:0, l:0 }; });
+  const matches = getGroupMatches(g);
+  matches.forEach((m, i) => {
+    const res = (matchResults||[])[i];
+    if (res && res.h !== '' && res.a !== '' && res.h !== undefined && res.a !== undefined) {
+      const h = parseInt(res.h), a = parseInt(res.a);
+      if (isNaN(h) || isNaN(a)) return;
+      stats[m[0]].gf += h; stats[m[0]].ga += a; stats[m[0]].gd += (h-a);
+      stats[m[1]].gf += a; stats[m[1]].ga += h; stats[m[1]].gd += (a-h);
+      if (h > a) { stats[m[0]].pts += 3; stats[m[0]].w++; stats[m[1]].l++; }
+      else if (h < a) { stats[m[1]].pts += 3; stats[m[1]].w++; stats[m[0]].l++; }
+      else { stats[m[0]].pts += 1; stats[m[1]].pts += 1; stats[m[0]].d++; stats[m[1]].d++; }
+    }
+  });
+  const sorted = teams.slice().sort((a,b) => {
+    if (stats[b].pts !== stats[a].pts) return stats[b].pts - stats[a].pts;
+    if (stats[b].gd !== stats[a].gd) return stats[b].gd - stats[a].gd;
+    return stats[b].gf - stats[a].gf;
+  });
+  return { sorted, stats };
+}
+
+const BONUS_BETS = [
+  { id:'golden-boot', label:'Golden Boot', desc:'Top scorer of the tournament', pts:10, type:'player',
+    suggestions:['Kylian Mbappé (France)','Harry Kane (England)','Erling Haaland (Norway)','Lionel Messi (Argentina)','Lamine Yamal (Spain)','Lautaro Martinez (Argentina)','Vinicius Jr (Brazil)','Cristiano Ronaldo (Portugal)','Mikel Oyarzabal (Spain)','Romelu Lukaku (Belgium)'] },
+  { id:'golden-glove', label:'Golden Glove', desc:'Best goalkeeper', pts:8, type:'player',
+    suggestions:['Thibaut Courtois (Belgium)','Alisson (Brazil)','Mike Maignan (France)','Diogo Costa (Portugal)','Unai Simón (Spain)','Jordan Pickford (England)','Emiliano Martínez (Argentina)','Manuel Neuer (Germany)','Matt Turner (USA)','Dominik Livaković (Croatia)'] },
+  { id:'first-goal', label:'First Goal', desc:'Country scoring the very first goal', pts:10, type:'team' },
+  { id:'biggest-upset', label:'Biggest Upset', desc:'A top-10 team that exits in groups', pts:12, type:'team' },
+  { id:'penalty-final', label:'Final goes to pens?', desc:'Penalties in the final?', pts:8, type:'yesno' },
+  { id:'host-run', label:'Host nation run', desc:'Which host goes furthest?', pts:5, type:'host' },
+];
+
+// =====================================================
+// STATE
+// =====================================================
+let currentPlayer = null; // index
+let allPicks = {};  // { 'Issay': { champion:'', top4:[], ... }, ... }
+let results = {};
+let syncTimer = null;
+
+function emptyPicks() {
+  return { champion:'', finalists:['',''], top4:['','','',''], top8:Array(8).fill(''), group1st:{}, group2nd:{}, bonus:{}, chaos:'' };
+}
+
+function getMyPicks() {
+  const name = PLAYERS[currentPlayer];
+  if (!allPicks[name]) allPicks[name] = emptyPicks();
+  return allPicks[name];
+}
+
+// =====================================================
+// SUPABASE SYNC
+// =====================================================
+function setSyncStatus(status, msg) {
+  const el = document.getElementById('sync-status');
+  el.className = 'sync-status ' + status;
+  el.textContent = msg;
+}
+
+async function loadFromDB() {
+  setSyncStatus('saving', '⟳ Loading...');
+  try {
+    // Load all picks
+    const { data: pickRows, error: e1 } = await supabase.from('picks').select('*');
+    if (e1) throw e1;
+    allPicks = {};
+    (pickRows || []).forEach(row => { allPicks[row.player_name] = row.data; });
+
+    // Load results
+    const { data: resRows, error: e2 } = await supabase.from('results').select('*').eq('id', 'main').single();
+    if (e2 && e2.code !== 'PGRST116') throw e2;
+    results = resRows ? resRows.data : {};
+
+    setSyncStatus('ok', '✓ Synced');
+  } catch (err) {
+    console.error('Load error:', err);
+    setSyncStatus('error', '✗ Sync failed — check connection');
+  }
+}
+
+async function saveMyPicks() {
+  const name = PLAYERS[currentPlayer];
+  setSyncStatus('saving', '⟳ Saving...');
+  try {
+    const { error } = await supabase.from('picks').upsert({ player_name: name, data: allPicks[name] }, { onConflict: 'player_name' });
+    if (error) throw error;
+    setSyncStatus('ok', '✓ Saved');
+  } catch (err) {
+    console.error('Save error:', err);
+    setSyncStatus('error', '✗ Save failed');
+  }
+}
+
+async function saveResults() {
+  setSyncStatus('saving', '⟳ Saving results...');
+  try {
+    const { error } = await supabase.from('results').upsert({ id: 'main', data: results }, { onConflict: 'id' });
+    if (error) throw error;
+    setSyncStatus('ok', '✓ Results saved');
+  } catch (err) {
+    console.error('Save error:', err);
+    setSyncStatus('error', '✗ Save failed');
+  }
+}
+
+function debounceSave() {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => saveMyPicks(), 800);
+}
+
+function debounceResultsSave() {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => saveResults(), 800);
+}
+
+// Realtime subscription
+function subscribeToChanges() {
+  supabase.channel('picks-changes')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'picks' }, payload => {
+      if (payload.new && payload.new.player_name !== PLAYERS[currentPlayer]) {
+        allPicks[payload.new.player_name] = payload.new.data;
+        // Refresh table if visible
+        if (document.getElementById('table').classList.contains('active')) renderLeaderboard();
+      }
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'results' }, payload => {
+      if (payload.new) {
+        results = payload.new.data;
+        if (document.getElementById('table').classList.contains('active')) renderLeaderboard();
+      }
+    })
+    .subscribe();
+}
+
+// =====================================================
+// SETUP
+// =====================================================
+function renderSetup() {
+  const list = document.getElementById('player-select-list');
+  list.innerHTML = PLAYERS.map((name, i) => `
+    <button class="player-btn" onclick="window.selectPlayer(${i})" style="border-left: 3px solid ${PLAYER_COLORS[i]}">
+      ${name}
+    </button>
+  `).join('');
+}
+window.renderSetup = renderSetup;
+
+let initialized = false;
+
+window.selectPlayer = async function(idx) {
+  currentPlayer = idx;
+  localStorage.setItem('wc2026-player', idx);
+  document.getElementById('setup-overlay').style.display = 'none';
+  if (!initialized) {
+    await loadFromDB();
+    subscribeToChanges();
+    initialized = true;
+  }
+  renderHome();
+};
+
+// Check if already selected
+const savedPlayer = localStorage.getItem('wc2026-player');
+if (savedPlayer !== null) {
+  window.selectPlayer(parseInt(savedPlayer));
+} else {
+  renderSetup();
+}
+
+// =====================================================
+// NAV
+// =====================================================
+window.showSection = function(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => {
+    if (b.getAttribute('onclick')?.includes("'" + id + "'")) b.classList.add('active');
+  });
+  if (id === 'home') renderHome();
+  if (id === 'schedule') renderSchedule();
+  if (id === 'bracket') renderBracket();
+  if (id === 'teams') renderTeams();
+  if (id === 'picks') renderPicks();
+  if (id === 'bonus') renderBonus();
+  if (id === 'everyone') renderEveryone();
+  if (id === 'score') renderScoring();
+  if (id === 'table') renderLeaderboard();
+};
+
+// =====================================================
+// PLAYER BANNER
+// =====================================================
+function playerBanner() {
+  return `<div class="current-player-banner">
+    <span class="name">Playing as: ${PLAYERS[currentPlayer]}</span>
+    <button class="switch-btn" onclick="renderSetup(); document.getElementById('setup-overlay').style.display='flex'">Switch Player</button>
+  </div>`;
+}
+
+// =====================================================
+// TEAM SELECT HELPER
+// =====================================================
+function teamOptions(teams, selected) {
+  return `<option value="">— pick —</option>` +
+    (teams || ALL_TEAMS).map(t => `<option value="${t}" ${selected === t ? 'selected' : ''}>${t}</option>`).join('');
+}
+
+// =====================================================
+// HOME
+// =====================================================
+function renderHome() {
+  if (currentPlayer === null) return;
+  const now = Date.now();
+  const phases = [
+    { label:'Pre-tournament picks', end: new Date('2026-06-11').getTime() },
+    { label:'Group stage', end: new Date('2026-06-28').getTime() },
+    { label:'Knockout rounds', end: new Date('2026-07-19').getTime() },
+    { label:'Final', end: new Date('2026-07-20').getTime() },
+  ];
+
+  document.getElementById('home').innerHTML = `
+    ${playerBanner()}
+    <div class="phase-pills">
+      ${phases.map((p, i) => {
+        const done = now > p.end;
+        const active = i === 0 ? now < p.end : (now >= phases[i-1].end && now < p.end);
+        return `<div class="phase-pill ${done?'done':''} ${active?'active':''}">${done?'✓ ':active?'→ ':''}${p.label}</div>`;
+      }).join('')}
+    </div>
+
+    <div class="card">
+      <div class="card-title">How to Play</div>
+      <div class="card-sub">The Grand Predictor — family betting across the whole tournament</div>
+      <div style="display:grid; gap:16px;">
+        <div style="display:flex; gap:12px; align-items:flex-start;"><div class="badge badge-gold" style="margin-bottom:0; flex-shrink:0;">Step 1</div><div><div style="font-size:14px; font-weight:500;">Select your name</div><div style="font-size:13px; color:var(--muted); line-height:1.5;">When you open the app, pick who you are. You can switch anytime using the "Switch Player" button at the top.</div></div></div>
+        <div style="display:flex; gap:12px; align-items:flex-start;"><div class="badge badge-gold" style="margin-bottom:0; flex-shrink:0;">Step 2</div><div><div style="font-size:14px; font-weight:500;">Go to 🎯 Picks</div><div style="font-size:13px; color:var(--muted); line-height:1.5;">Fill in your predictions top to bottom:<br>• <strong>Groups</strong> — pick 1st & 2nd place for each of the 12 groups<br>• <strong>Top 8</strong> — which 8 teams make the quarter-finals?<br>• <strong>Top 4</strong> — which 4 reach the semis?<br>• <strong>Champion</strong> — who lifts the trophy?<br>Everything auto-saves as you go.</div></div></div>
+        <div style="display:flex; gap:12px; align-items:flex-start;"><div class="badge badge-red" style="margin-bottom:0; flex-shrink:0;">Step 3</div><div><div style="font-size:14px; font-weight:500;">Go to 🔥 Bonus</div><div style="font-size:13px; color:var(--muted); line-height:1.5;">Make your bonus bets — Golden Boot, biggest upset, and your one wild "Chaos Pick" for 20 pts.</div></div></div>
+        <div style="display:flex; gap:12px; align-items:flex-start;"><div class="badge badge-blue" style="margin-bottom:0; flex-shrink:0;">Step 4</div><div><div style="font-size:14px; font-weight:500;">During the tournament</div><div style="font-size:13px; color:var(--muted); line-height:1.5;">Anyone can enter actual results in ⚽ Scoring as games finish. Points are calculated automatically.</div></div></div>
+        <div style="display:flex; gap:12px; align-items:flex-start;"><div class="badge badge-blue" style="margin-bottom:0; flex-shrink:0;">Step 5</div><div><div style="font-size:14px; font-weight:500;">Check 🏅 Table</div><div style="font-size:13px; color:var(--muted); line-height:1.5;">See the live leaderboard and compare everyone's picks side by side. Bragging rights to the winner!</div></div></div>
+      </div>
+    </div>
+
+    <div class="card" style="background:rgba(240,192,64,0.06); border-color:rgba(240,192,64,0.15);">
+      <div style="font-size:13px; color:var(--gold); margin-bottom:6px;">⏰ Deadline</div>
+      <div style="font-size:13px; color:var(--cream); line-height:1.5;">Group picks must be locked in <strong>before June 11</strong> (opening match).<br>Knockout picks (Top 8, Top 4, Finalists, Champion) <strong>before June 28</strong> (Round of 32).</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Points at a Glance</div>
+      <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:8px; margin-top:4px;">
+        ${[['25','Champion'],['15','Each Finalist'],['10','Each Top 4'],['4','Each Top 8'],['3','Each Group Pick'],['20','Chaos Pick']].map(([v,l])=>`<div class="total-chip"><div class="val">${v}</div><div class="lbl">${l}</div></div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// =====================================================
+// SCHEDULE
+// =====================================================
+const SCHEDULE = [
+  {d:'Jun 11 (Thu)',matches:[
+    {t:'12:00 PM',g:'A',t1:'Mexico',t2:'South Africa',v:'Mexico City',vn:'Estadio Azteca'},
+    {t:'7:00 PM',g:'A',t1:'South Korea',t2:'Czechia',v:'Guadalajara',vn:'Estadio Akron'},
+  ]},
+  {d:'Jun 12 (Fri)',matches:[
+    {t:'12:00 PM',g:'B',t1:'Canada',t2:'Bosnia',v:'Toronto',vn:'BMO Field'},
+    {t:'6:00 PM',g:'D',t1:'USA',t2:'Paraguay',v:'Los Angeles',vn:'SoFi Stadium'},
+  ]},
+  {d:'Jun 13 (Sat)',matches:[
+    {t:'12:00 PM',g:'B',t1:'Qatar',t2:'Switzerland',v:'San Francisco',vn:"Levi's Stadium"},
+    {t:'3:00 PM',g:'C',t1:'Brazil',t2:'Morocco',v:'New York',vn:'MetLife Stadium'},
+    {t:'6:00 PM',g:'C',t1:'Haiti',t2:'Scotland',v:'Boston',vn:'Gillette Stadium'},
+    {t:'9:00 PM',g:'D',t1:'Australia',t2:'Türkiye',v:'Vancouver',vn:'BC Place'},
+  ]},
+  {d:'Jun 14 (Sun)',matches:[
+    {t:'10:00 AM',g:'E',t1:'Germany',t2:'Curaçao',v:'Houston',vn:'NRG Stadium'},
+    {t:'1:00 PM',g:'F',t1:'Netherlands',t2:'Japan',v:'Dallas',vn:'AT&T Stadium'},
+    {t:'4:00 PM',g:'E',t1:'Ivory Coast',t2:'Ecuador',v:'Philadelphia',vn:'Lincoln Financial Field'},
+    {t:'7:00 PM',g:'F',t1:'Sweden',t2:'Tunisia',v:'Monterrey',vn:'Estadio BBVA'},
+  ]},
+  {d:'Jun 15 (Mon)',matches:[
+    {t:'9:00 AM',g:'H',t1:'Spain',t2:'Cape Verde',v:'Atlanta',vn:'Mercedes-Benz Stadium'},
+    {t:'12:00 PM',g:'G',t1:'Belgium',t2:'Egypt',v:'Seattle',vn:'Lumen Field'},
+    {t:'3:00 PM',g:'H',t1:'Saudi Arabia',t2:'Uruguay',v:'Miami',vn:'Hard Rock Stadium'},
+    {t:'6:00 PM',g:'G',t1:'Iran',t2:'New Zealand',v:'Los Angeles',vn:'SoFi Stadium'},
+  ]},
+  {d:'Jun 16 (Tue)',matches:[
+    {t:'12:00 PM',g:'I',t1:'France',t2:'Senegal',v:'New York',vn:'MetLife Stadium'},
+    {t:'3:00 PM',g:'I',t1:'Iraq',t2:'Norway',v:'Boston',vn:'Gillette Stadium'},
+    {t:'6:00 PM',g:'J',t1:'Argentina',t2:'Algeria',v:'Kansas City',vn:'Arrowhead Stadium'},
+    {t:'9:00 PM',g:'J',t1:'Austria',t2:'Jordan',v:'San Francisco',vn:"Levi's Stadium"},
+  ]},
+  {d:'Jun 17 (Wed)',matches:[
+    {t:'10:00 AM',g:'K',t1:'Portugal',t2:'DR Congo',v:'Houston',vn:'NRG Stadium'},
+    {t:'1:00 PM',g:'L',t1:'England',t2:'Croatia',v:'Dallas',vn:'AT&T Stadium'},
+    {t:'4:00 PM',g:'L',t1:'Ghana',t2:'Panama',v:'Toronto',vn:'BMO Field'},
+    {t:'7:00 PM',g:'K',t1:'Uzbekistan',t2:'Colombia',v:'Mexico City',vn:'Estadio Azteca'},
+  ]},
+  {d:'Jun 18 (Thu)',matches:[
+    {t:'9:00 AM',g:'A',t1:'Czechia',t2:'South Africa',v:'Atlanta',vn:'Mercedes-Benz Stadium'},
+    {t:'12:00 PM',g:'B',t1:'Switzerland',t2:'Bosnia',v:'Los Angeles',vn:'SoFi Stadium'},
+    {t:'3:00 PM',g:'B',t1:'Canada',t2:'Qatar',v:'Vancouver',vn:'BC Place'},
+    {t:'6:00 PM',g:'A',t1:'Mexico',t2:'South Korea',v:'Guadalajara',vn:'Estadio Akron'},
+  ]},
+  {d:'Jun 19 (Fri)',matches:[
+    {t:'12:00 PM',g:'D',t1:'USA',t2:'Australia',v:'Seattle',vn:'Lumen Field'},
+    {t:'3:00 PM',g:'C',t1:'Scotland',t2:'Morocco',v:'Boston',vn:'Gillette Stadium'},
+    {t:'5:30 PM',g:'C',t1:'Brazil',t2:'Haiti',v:'Philadelphia',vn:'Lincoln Financial Field'},
+    {t:'8:00 PM',g:'D',t1:'Türkiye',t2:'Paraguay',v:'San Francisco',vn:"Levi's Stadium"},
+  ]},
+  {d:'Jun 20 (Sat)',matches:[
+    {t:'10:00 AM',g:'F',t1:'Netherlands',t2:'Sweden',v:'Houston',vn:'NRG Stadium'},
+    {t:'1:00 PM',g:'E',t1:'Germany',t2:'Ivory Coast',v:'Toronto',vn:'BMO Field'},
+    {t:'5:00 PM',g:'E',t1:'Ecuador',t2:'Curaçao',v:'Kansas City',vn:'Arrowhead Stadium'},
+    {t:'9:00 PM',g:'F',t1:'Tunisia',t2:'Japan',v:'Monterrey',vn:'Estadio BBVA'},
+  ]},
+  {d:'Jun 21 (Sun)',matches:[
+    {t:'9:00 AM',g:'H',t1:'Spain',t2:'Saudi Arabia',v:'Atlanta',vn:'Mercedes-Benz Stadium'},
+    {t:'12:00 PM',g:'G',t1:'Belgium',t2:'Iran',v:'Los Angeles',vn:'SoFi Stadium'},
+    {t:'3:00 PM',g:'H',t1:'Uruguay',t2:'Cape Verde',v:'Miami',vn:'Hard Rock Stadium'},
+    {t:'6:00 PM',g:'G',t1:'New Zealand',t2:'Egypt',v:'Vancouver',vn:'BC Place'},
+  ]},
+  {d:'Jun 22 (Mon)',matches:[
+    {t:'10:00 AM',g:'J',t1:'Argentina',t2:'Austria',v:'Dallas',vn:'AT&T Stadium'},
+    {t:'2:00 PM',g:'I',t1:'France',t2:'Iraq',v:'Philadelphia',vn:'Lincoln Financial Field'},
+    {t:'5:00 PM',g:'I',t1:'Norway',t2:'Senegal',v:'New York',vn:'MetLife Stadium'},
+    {t:'8:00 PM',g:'J',t1:'Jordan',t2:'Algeria',v:'San Francisco',vn:"Levi's Stadium"},
+  ]},
+  {d:'Jun 23 (Tue)',matches:[
+    {t:'10:00 AM',g:'K',t1:'Portugal',t2:'Uzbekistan',v:'Houston',vn:'NRG Stadium'},
+    {t:'1:00 PM',g:'L',t1:'England',t2:'Ghana',v:'Boston',vn:'Gillette Stadium'},
+    {t:'4:00 PM',g:'L',t1:'Panama',t2:'Croatia',v:'Toronto',vn:'BMO Field'},
+    {t:'7:00 PM',g:'K',t1:'Colombia',t2:'DR Congo',v:'Guadalajara',vn:'Estadio Akron'},
+  ]},
+  {d:'Jun 24 (Wed)',matches:[
+    {t:'12:00 PM',g:'B',t1:'Switzerland',t2:'Canada',v:'Vancouver',vn:'BC Place'},
+    {t:'12:00 PM',g:'B',t1:'Bosnia',t2:'Qatar',v:'Seattle',vn:'Lumen Field'},
+    {t:'3:00 PM',g:'C',t1:'Scotland',t2:'Brazil',v:'Miami',vn:'Hard Rock Stadium'},
+    {t:'3:00 PM',g:'C',t1:'Morocco',t2:'Haiti',v:'Atlanta',vn:'Mercedes-Benz Stadium'},
+    {t:'6:00 PM',g:'A',t1:'Czechia',t2:'Mexico',v:'Mexico City',vn:'Estadio Azteca'},
+    {t:'6:00 PM',g:'A',t1:'South Africa',t2:'South Korea',v:'Monterrey',vn:'Estadio BBVA'},
+  ]},
+  {d:'Jun 25 (Thu)',matches:[
+    {t:'1:00 PM',g:'E',t1:'Curaçao',t2:'Ivory Coast',v:'Philadelphia',vn:'Lincoln Financial Field'},
+    {t:'1:00 PM',g:'E',t1:'Ecuador',t2:'Germany',v:'New York',vn:'MetLife Stadium'},
+    {t:'4:00 PM',g:'F',t1:'Japan',t2:'Sweden',v:'Dallas',vn:'AT&T Stadium'},
+    {t:'4:00 PM',g:'F',t1:'Tunisia',t2:'Netherlands',v:'Kansas City',vn:'Arrowhead Stadium'},
+    {t:'7:00 PM',g:'D',t1:'Türkiye',t2:'USA',v:'Los Angeles',vn:'SoFi Stadium'},
+    {t:'7:00 PM',g:'D',t1:'Paraguay',t2:'Australia',v:'San Francisco',vn:"Levi's Stadium"},
+  ]},
+  {d:'Jun 26 (Fri)',matches:[
+    {t:'12:00 PM',g:'I',t1:'Norway',t2:'France',v:'Boston',vn:'Gillette Stadium'},
+    {t:'12:00 PM',g:'I',t1:'Senegal',t2:'Iraq',v:'Toronto',vn:'BMO Field'},
+    {t:'5:00 PM',g:'H',t1:'Cape Verde',t2:'Saudi Arabia',v:'Houston',vn:'NRG Stadium'},
+    {t:'5:00 PM',g:'H',t1:'Uruguay',t2:'Spain',v:'Guadalajara',vn:'Estadio Akron'},
+    {t:'8:00 PM',g:'G',t1:'Egypt',t2:'Iran',v:'Seattle',vn:'Lumen Field'},
+    {t:'8:00 PM',g:'G',t1:'New Zealand',t2:'Belgium',v:'Vancouver',vn:'BC Place'},
+  ]},
+  {d:'Jun 27 (Sat)',matches:[
+    {t:'2:00 PM',g:'L',t1:'Panama',t2:'England',v:'New York',vn:'MetLife Stadium'},
+    {t:'2:00 PM',g:'L',t1:'Croatia',t2:'Ghana',v:'Philadelphia',vn:'Lincoln Financial Field'},
+    {t:'4:30 PM',g:'K',t1:'Colombia',t2:'Portugal',v:'Miami',vn:'Hard Rock Stadium'},
+    {t:'4:30 PM',g:'K',t1:'DR Congo',t2:'Uzbekistan',v:'Atlanta',vn:'Mercedes-Benz Stadium'},
+    {t:'7:00 PM',g:'J',t1:'Algeria',t2:'Austria',v:'Kansas City',vn:'Arrowhead Stadium'},
+    {t:'7:00 PM',g:'J',t1:'Jordan',t2:'Argentina',v:'Dallas',vn:'AT&T Stadium'},
+  ]},
+  // === KNOCKOUT STAGE: ROUND OF 32 ===
+  {d:'Jun 28 (Sun) — Round of 32',matches:[
+    {t:'12:00 PM',g:'R32',t1:'South Africa',t2:'Canada',v:'Los Angeles',vn:'SoFi Stadium'},
+  ]},
+  {d:'Jun 29 (Mon) — Round of 32',matches:[
+    {t:'10:00 AM',g:'R32',t1:'Brazil',t2:'Japan',v:'Houston',vn:'NRG Stadium'},
+    {t:'1:30 PM',g:'R32',t1:'Germany',t2:'Paraguay',v:'Boston',vn:'Gillette Stadium'},
+    {t:'6:00 PM',g:'R32',t1:'Netherlands',t2:'Morocco',v:'Monterrey',vn:'Estadio BBVA'},
+  ]},
+  {d:'Jun 30 (Tue) — Round of 32',matches:[
+    {t:'10:00 AM',g:'R32',t1:'Ivory Coast',t2:'Norway',v:'Dallas',vn:'AT&T Stadium'},
+    {t:'2:00 PM',g:'R32',t1:'France',t2:'Sweden',v:'New York',vn:'MetLife Stadium'},
+    {t:'6:00 PM',g:'R32',t1:'Mexico',t2:'Ecuador',v:'Mexico City',vn:'Estadio Azteca'},
+  ]},
+  {d:'Jul 1 (Wed) — Round of 32',matches:[
+    {t:'9:00 AM',g:'R32',t1:'England',t2:'DR Congo',v:'Atlanta',vn:'Mercedes-Benz Stadium'},
+    {t:'1:00 PM',g:'R32',t1:'Belgium',t2:'Senegal',v:'Seattle',vn:'Lumen Field'},
+    {t:'5:00 PM',g:'R32',t1:'USA',t2:'Bosnia',v:'San Francisco',vn:"Levi's Stadium"},
+  ]},
+  {d:'Jul 2 (Thu) — Round of 32',matches:[
+    {t:'12:00 PM',g:'R32',t1:'Spain',t2:'Austria',v:'Los Angeles',vn:'SoFi Stadium'},
+    {t:'4:00 PM',g:'R32',t1:'Portugal',t2:'Croatia',v:'Toronto',vn:'BMO Field'},
+    {t:'8:00 PM',g:'R32',t1:'Switzerland',t2:'Algeria',v:'Vancouver',vn:'BC Place'},
+  ]},
+  {d:'Jul 3 (Fri) — Round of 32',matches:[
+    {t:'11:00 AM',g:'R32',t1:'Australia',t2:'Egypt',v:'Dallas',vn:'AT&T Stadium'},
+    {t:'3:00 PM',g:'R32',t1:'Argentina',t2:'Cape Verde',v:'Miami',vn:'Hard Rock Stadium'},
+    {t:'6:30 PM',g:'R32',t1:'Colombia',t2:'Ghana',v:'Kansas City',vn:'Arrowhead Stadium'},
+  ]},
+  // === ROUND OF 16 ===
+  {d:'Jul 4 (Sat) — Round of 16',matches:[
+    {t:'10:00 AM',g:'R16',t1:'Canada',t2:'Morocco',v:'Houston',vn:'NRG Stadium',bid:90},
+    {t:'2:00 PM',g:'R16',t1:'France',t2:'Paraguay',v:'Philadelphia',vn:'Lincoln Financial Field',bid:89},
+  ]},
+  {d:'Jul 5 (Sun) — Round of 16',matches:[
+    {t:'1:00 PM',g:'R16',t1:'Brazil',t2:'Norway',v:'New York',vn:'MetLife Stadium',bid:91},
+    {t:'5:00 PM',g:'R16',t1:'Mexico',t2:'England',v:'Mexico City',vn:'Estadio Azteca',bid:92},
+  ]},
+  {d:'Jul 6 (Mon) — Round of 16',matches:[
+    {t:'12:00 PM',g:'R16',t1:'Spain',t2:'Portugal',v:'Dallas',vn:'AT&T Stadium',bid:93},
+    {t:'5:00 PM',g:'R16',t1:'USA',t2:'Belgium',v:'Seattle',vn:'Lumen Field',bid:94},
+  ]},
+  {d:'Jul 7 (Tue) — Round of 16',matches:[
+    {t:'9:00 AM',g:'R16',t1:'TBD',t2:'Egypt',v:'Atlanta',vn:'Mercedes-Benz Stadium',bid:95},
+    {t:'1:00 PM',g:'R16',t1:'Switzerland',t2:'TBD',v:'Vancouver',vn:'BC Place',bid:96},
+  ]},
+  // === QUARTER-FINALS ===
+  {d:'Jul 9 (Thu) — Quarter-finals',matches:[
+    {t:'1:00 PM',g:'QF',t1:'TBD',t2:'TBD',v:'Boston',vn:'Gillette Stadium',bid:97},
+  ]},
+  {d:'Jul 10 (Fri) — Quarter-finals',matches:[
+    {t:'12:00 PM',g:'QF',t1:'TBD',t2:'TBD',v:'Los Angeles',vn:'SoFi Stadium',bid:99},
+  ]},
+  {d:'Jul 11 (Sat) — Quarter-finals',matches:[
+    {t:'2:00 PM',g:'QF',t1:'TBD',t2:'TBD',v:'Miami',vn:'Hard Rock Stadium',bid:98},
+    {t:'6:00 PM',g:'QF',t1:'TBD',t2:'TBD',v:'Kansas City',vn:'Arrowhead Stadium',bid:100},
+  ]},
+  // === SEMI-FINALS ===
+  {d:'Jul 14 (Tue) — Semi-final',matches:[
+    {t:'12:00 PM',g:'SF',t1:'TBD',t2:'TBD',v:'Dallas',vn:'AT&T Stadium',bid:101},
+  ]},
+  {d:'Jul 15 (Wed) — Semi-final',matches:[
+    {t:'12:00 PM',g:'SF',t1:'TBD',t2:'TBD',v:'Atlanta',vn:'Mercedes-Benz Stadium',bid:102},
+  ]},
+  // === 3RD PLACE & FINAL ===
+  {d:'Jul 18 (Sat) — 3rd Place',matches:[
+    {t:'2:00 PM',g:'3RD',t1:'TBD',t2:'TBD',v:'Miami',vn:'Hard Rock Stadium',bid:103},
+  ]},
+  {d:'Jul 19 (Sun) — Final 🏆',matches:[
+    {t:'12:00 PM',g:'FNL',t1:'TBD',t2:'TBD',v:'New York',vn:'MetLife Stadium',bid:104},
+  ]},
+];
+
+const CITY_COORDS = {
+  'Mexico City':{lat:19.303,lng:-99.150},'Guadalajara':{lat:20.689,lng:-103.362},'Monterrey':{lat:25.670,lng:-100.244},
+  'Toronto':{lat:43.633,lng:-79.418},'Vancouver':{lat:49.277,lng:-123.112},
+  'Los Angeles':{lat:33.953,lng:-118.339},'San Francisco':{lat:37.403,lng:-121.969},'Seattle':{lat:47.595,lng:-122.332},
+  'New York':{lat:40.814,lng:-74.074},'Boston':{lat:42.091,lng:-71.264},'Philadelphia':{lat:39.901,lng:-75.168},
+  'Atlanta':{lat:33.755,lng:-84.401},'Miami':{lat:25.958,lng:-80.239},'Houston':{lat:29.685,lng:-95.411},
+  'Dallas':{lat:32.748,lng:-97.093},'Kansas City':{lat:39.049,lng:-94.484},
+};
+
+let schedFilter = 'all';
+window.schedFilter = schedFilter;
+
+// Convert PT to UK (BST) — PDT=UTC-7, BST=UTC+1, diff=+8h
+function convertTime(ptStr) {
+  const match = ptStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
+  if (!match) return { uk: ptStr };
+  let h = parseInt(match[1]);
+  const m = match[2];
+  const ampm = match[3].toUpperCase();
+  let h24 = h;
+  if (ampm === 'PM' && h !== 12) h24 += 12;
+  if (ampm === 'AM' && h === 12) h24 = 0;
+  let ukH = h24 + 8;
+  let ukNext = '';
+  if (ukH >= 24) { ukH -= 24; ukNext = ' +1'; }
+  const ukAmpm = ukH >= 12 ? 'PM' : 'AM';
+  const ukDisp = ukH === 0 ? 12 : ukH > 12 ? ukH - 12 : ukH;
+  return { uk: `${ukDisp}:${m} ${ukAmpm}${ukNext}` };
+}
+
+const TEAM_WIKI_ANCHORS = {
+  'Mexico':'Mexico','South Africa':'South_Africa','South Korea':'South_Korea','Czechia':'Czechia',
+  'Canada':'Canada','Switzerland':'Switzerland','Qatar':'Qatar','Bosnia':'Bosnia_and_Herzegovina',
+  'Brazil':'Brazil','Morocco':'Morocco','Haiti':'Haiti','Scotland':'Scotland',
+  'USA':'United_States','Paraguay':'Paraguay','Australia':'Australia','Türkiye':'Turkey',
+  'Germany':'Germany','Curaçao':'Curaçao','Ivory Coast':'Ivory_Coast','Ecuador':'Ecuador',
+  'Netherlands':'Netherlands','Japan':'Japan','Sweden':'Sweden','Tunisia':'Tunisia',
+  'Belgium':'Belgium','Egypt':'Egypt','Iran':'Iran','New Zealand':'New_Zealand',
+  'Spain':'Spain','Cape Verde':'Cape_Verde','Saudi Arabia':'Saudi_Arabia','Uruguay':'Uruguay',
+  'France':'France','Senegal':'Senegal','Norway':'Norway','Iraq':'Iraq',
+  'Argentina':'Argentina','Algeria':'Algeria','Austria':'Austria','Jordan':'Jordan',
+  'Portugal':'Portugal','DR Congo':'DR_Congo','Uzbekistan':'Uzbekistan','Colombia':'Colombia',
+  'England':'England','Croatia':'Croatia','Ghana':'Ghana','Panama':'Panama',
+};
+
+// FIFA World Rankings (June 11, 2026)
+const TEAM_RANK = {
+  'Argentina':1,'Spain':2,'France':3,'England':4,'Portugal':5,'Brazil':6,
+  'Morocco':7,'Netherlands':8,'Belgium':9,'Germany':10,'Croatia':11,
+  'Colombia':13,'Mexico':14,'Senegal':15,'Uruguay':16,'USA':17,'Japan':18,
+  'Switzerland':19,'Iran':20,'Türkiye':22,'Ecuador':23,'Austria':24,
+  'South Korea':25,'Australia':26,'Sweden':27,'Norway':28,'Canada':30,
+  'Egypt':35,'Algeria':37,'Scotland':39,'Tunisia':40,'Ivory Coast':42,
+  'Czechia':43,'Paraguay':46,'Panama':50,'Iraq':55,'Saudi Arabia':56,
+  'DR Congo':60,'Ghana':61,'Uzbekistan':62,'South Africa':63,'Bosnia':64,
+  'Jordan':72,'Cape Verde':73,'Haiti':83,'Curaçao':86,'Qatar':37,'New Zealand':95,
+};
+
+function renderSchedule() {
+  const filterGroup = window.schedFilter;
+
+  document.getElementById('schedule').innerHTML = `
+    <div class="card">
+      <div class="card-title">📅 Match Schedule</div>
+      <div class="card-sub">Jun 11–27 Group Stage · Jun 28–Jul 3 R32 · Jul 4–6 R16 · Jul 9–10 QF · Jul 14–15 SF · Jul 19 Final · Times in PT</div>
+
+      <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
+        <select onchange="window.schedFilter=this.value; renderSchedule();" style="padding:8px 12px; min-width:120px;">
+          <option value="all" ${filterGroup==='all'?'selected':''}>All Matches</option>
+          <option value="R32" ${filterGroup==='R32'?'selected':''}>🏟️ Round of 32</option>
+          <option value="R16" ${filterGroup==='R16'?'selected':''}>⚡ Round of 16</option>
+          <option value="QF" ${filterGroup==='QF'?'selected':''}>⚔️ Quarter-finals</option>
+          <option value="SF" ${filterGroup==='SF'?'selected':''}>🔥 Semi-finals</option>
+          <option value="FNL" ${filterGroup==='FNL'?'selected':''}>🏆 Final</option>
+          <option value="3RD" ${filterGroup==='3RD'?'selected':''}>🥉 3rd Place</option>
+          ${GROUP_KEYS.map(g => `<option value="${g}" ${filterGroup===g?'selected':''}>Group ${g}</option>`).join('')}
+        </select>
+      </div>
+
+      ${SCHEDULE.map(day => {
+        const filtered = filterGroup === 'all' ? day.matches : day.matches.filter(m => m.g === filterGroup);
+        if (filtered.length === 0) return '';
+
+        // Check if any match on this day has a result
+        return `
+        <div style="margin-bottom:16px;">
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:17px; color:var(--gold); margin-bottom:8px; padding-bottom:4px; border-bottom:1px solid rgba(255,255,255,0.06);">
+            ${day.d}
+          </div>
+          ${filtered.map(m => {
+            const koStageMap = {R16:'r16',QF:'qf',SF:'sf',FNL:'final','3RD':'third'};
+            let t1 = m.t1, t2 = m.t2;
+            let resultText = '';
+            const koKey = koStageMap[m.g];
+
+            if (GROUPS[m.g]) {
+              // Group stage
+              const mr = (results.matches||{})[m.g] || [];
+              const groupMatches = getGroupMatches(m.g);
+              const idx = groupMatches.findIndex(gm =>
+                (gm[0] === m.t1 && gm[1] === m.t2) || (gm[0] === m.t2 && gm[1] === m.t1)
+              );
+              if (idx !== -1 && mr[idx] && mr[idx].h !== '' && mr[idx].h !== undefined) {
+                const home = groupMatches[idx][0];
+                const hs = mr[idx].h, as = mr[idx].a;
+                resultText = home === m.t1 ? `${hs} - ${as}` : `${as} - ${hs}`;
+              }
+            } else if (m.g === 'R32') {
+              // R32 — teams hardcoded
+              const bm = BRACKET.r32.find(bm => (bm.t1===t1&&bm.t2===t2)||(bm.t1===t2&&bm.t2===t1));
+              if (bm) {
+                const kr = (results.knockout||{})[bm.id];
+                if (kr && kr.s1 !== undefined && kr.s2 !== undefined) {
+                  resultText = bm.t1===t1 ? `${kr.s1} - ${kr.s2}` : `${kr.s2} - ${kr.s1}`;
+                }
+              }
+            } else if (koKey && m.bid) {
+              // R16/QF/SF/Final/3rd — look up by bid directly
+              const allKO = [...BRACKET.r16,...BRACKET.qf,...BRACKET.sf,...BRACKET.final,...BRACKET.third];
+              const bm = allKO.find(b => b.id === m.bid);
+              if (bm) {
+                const resolved = getTeamsForMatch(bm);
+                // Only override if SCHEDULE has TBD
+                if (t1 === 'TBD') t1 = resolved.t1 || 'TBD';
+                if (t2 === 'TBD') t2 = resolved.t2 || 'TBD';
+                const kr = (results.knockout||{})[bm.id];
+                if (kr && kr.s1 !== undefined && kr.s2 !== undefined) {
+                  const bt1 = resolved.t1;
+                  resultText = bt1===t1 ? `${kr.s1} - ${kr.s2}` : `${kr.s2} - ${kr.s1}`;
+                }
+              }
+            } else if (koKey) {
+              // fallback: venue match
+              const bm = BRACKET[koKey].find(bm => bm.v === m.v);
+              if (bm) {
+                const resolved = getTeamsForMatch(bm);
+                if (t1 === 'TBD') t1 = resolved.t1 || 'TBD';
+                if (t2 === 'TBD') t2 = resolved.t2 || 'TBD';
+                const kr = (results.knockout||{})[bm.id];
+                if (kr && kr.s1 !== undefined && kr.s2 !== undefined) {
+                  resultText = resolved.t1===t1 ? `${kr.s1} - ${kr.s2}` : `${kr.s2} - ${kr.s1}`;
+                }
+              }
+            }
+
+            // Badge style per stage
+            const koBadges = {R32:'rgba(240,192,64,0.2)',R16:'rgba(80,180,240,0.2)',QF:'rgba(240,140,80,0.2)',SF:'rgba(200,80,240,0.2)',FNL:'rgba(240,192,64,0.35)','3RD':'rgba(180,180,180,0.15)'};
+            const koBadgeColors = {R32:'var(--gold)',R16:'#80d0f0',QF:'#f0a860',SF:'#d080f0',FNL:'var(--gold)','3RD':'#c0c0c0'};
+            const badgeBg = koBadges[m.g] || 'rgba(255,255,255,0.08)';
+            const badgeColor = koBadgeColors[m.g] || 'var(--muted)';
+            const badgeLabel = {R32:'R32',R16:'R16',QF:'QF',SF:'SF',FNL:'🏆 Final','3RD':'3rd'}[m.g] || ('Gr.'+m.g);
+            const isTBD = t1 === 'TBD' || t2 === 'TBD';
+
+            return `
+            <div style="display:flex; align-items:center; gap:8px; padding:10px 12px; background:rgba(0,0,0,0.15); border:1px solid var(--card-border); border-radius:10px; margin-bottom:6px; flex-wrap:wrap;">
+              <span style="font-size:11px; color:var(--gold); font-weight:600; min-width:70px;">${m.t}<br><span style="font-size:9px; color:var(--muted); font-weight:400;">(UK ${convertTime(m.t).uk})</span></span>
+              <span style="font-size:10px; background:${badgeBg}; padding:2px 8px; border-radius:4px; color:${badgeColor}; min-width:24px; text-align:center;">${badgeLabel}</span>
+              <div style="flex:1; min-width:140px; display:flex; align-items:center; gap:6px;">
+                ${isTBD && !GROUPS[m.g]
+                  ? `<span style="flex:1; text-align:right; font-size:13px; color:var(--muted); font-style:italic;">${t1}</span>`
+                  : `<a href="https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_squads#${TEAM_WIKI_ANCHORS[t1]||t1.replace(/ /g,'_')}" target="_blank" rel="noopener" style="font-size:13px; font-weight:500; flex:1; text-align:right; color:var(--cream); text-decoration:none;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--cream)'">${t1} <span style="font-size:10px; color:var(--muted); font-weight:400;">${TEAM_RANK[t1]?'('+TEAM_RANK[t1]+')':''}</span></a>`}
+                <span style="font-family:'Bebas Neue',sans-serif; font-size:16px; color:${resultText ? '#80f0a0' : 'var(--muted)'}; min-width:40px; text-align:center;">
+                  ${resultText || 'vs'}
+                </span>
+                ${isTBD && !GROUPS[m.g]
+                  ? `<span style="flex:1; font-size:13px; color:var(--muted); font-style:italic;">${t2}</span>`
+                  : `<a href="https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_squads#${TEAM_WIKI_ANCHORS[t2]||t2.replace(/ /g,'_')}" target="_blank" rel="noopener" style="font-size:13px; font-weight:500; flex:1; color:var(--cream); text-decoration:none;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--cream)'"><span style="font-size:10px; color:var(--muted); font-weight:400;">${TEAM_RANK[t2]?'('+TEAM_RANK[t2]+')':''}</span> ${t2}</a>`}
+              </div>
+              <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.vn + ' ' + m.v)}" target="_blank" rel="noopener"
+                style="font-size:11px; color:var(--muted); min-width:100px; text-align:right; text-decoration:none;"
+                onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--muted)'">
+                📍 ${m.v}
+              </a>
+            </div>`;
+          }).join('')}
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+window.renderSchedule = renderSchedule;
+
+// =====================================================
+// BRACKET — Visual knockout bracket
+// =====================================================
+const BRACKET = {
+  r32: [
+    // Top half
+    {id:73,t1:'South Africa',t2:'Canada',d:'Jun 28',v:'Los Angeles'},
+    {id:76,t1:'Brazil',t2:'Japan',d:'Jun 29',v:'Houston'},
+    {id:74,t1:'Germany',t2:'Paraguay',d:'Jun 29',v:'Boston'},
+    {id:77,t1:'France',t2:'Sweden',d:'Jun 30',v:'New York'},
+    {id:75,t1:'Netherlands',t2:'Morocco',d:'Jun 29',v:'Monterrey'},
+    {id:78,t1:'Ivory Coast',t2:'Norway',d:'Jun 30',v:'Dallas'},
+    {id:79,t1:'Mexico',t2:'Ecuador',d:'Jun 30',v:'Mexico City'},
+    {id:80,t1:'England',t2:'DR Congo',d:'Jul 1',v:'Atlanta'},
+    // Bottom half
+    {id:81,t1:'USA',t2:'Bosnia',d:'Jul 1',v:'San Francisco'},
+    {id:82,t1:'Belgium',t2:'Senegal',d:'Jul 1',v:'Seattle'},
+    {id:83,t1:'Portugal',t2:'Croatia',d:'Jul 2',v:'Toronto'},
+    {id:84,t1:'Spain',t2:'Austria',d:'Jul 2',v:'Los Angeles'},
+    {id:85,t1:'Switzerland',t2:'Algeria',d:'Jul 2',v:'Vancouver'},
+    {id:87,t1:'Colombia',t2:'Ghana',d:'Jul 3',v:'Kansas City'},
+    {id:86,t1:'Argentina',t2:'Cape Verde',d:'Jul 3',v:'Miami'},
+    {id:88,t1:'Australia',t2:'Egypt',d:'Jul 3',v:'Dallas'},
+  ],
+  r16: [
+    {id:90,from:[73,75],t1:'Canada',t2:'Morocco',d:'Jul 4',v:'Houston'},
+    {id:89,from:[74,77],t1:'France',t2:'Paraguay',d:'Jul 4',v:'Philadelphia'},
+    {id:91,from:[76,78],t1:'Brazil',t2:'Norway',d:'Jul 5',v:'New York'},
+    {id:92,from:[79,80],t1:'Mexico',t2:'England',d:'Jul 5',v:'Mexico City'},
+    {id:93,from:[83,84],t1:'Spain',t2:'Portugal',d:'Jul 6',v:'Dallas'},
+    {id:94,from:[81,82],t1:'USA',t2:'Belgium',d:'Jul 6',v:'Seattle'},
+    {id:95,from:[86,88],d:'Jul 7',v:'Atlanta'},
+    {id:96,from:[85,87],d:'Jul 7',v:'Vancouver'},
+  ],
+  qf: [
+    {id:97,from:[89,90],d:'Jul 9',v:'Boston'},
+    {id:98,from:[91,92],d:'Jul 11',v:'Miami'},
+    {id:99,from:[93,94],d:'Jul 10',v:'Los Angeles'},
+    {id:100,from:[95,96],d:'Jul 11',v:'Kansas City'},
+  ],
+  sf: [
+    {id:101,from:[97,98],d:'Jul 14',v:'Dallas'},
+    {id:102,from:[99,100],d:'Jul 15',v:'Atlanta'},
+  ],
+  final: [
+    {id:104,from:[101,102],d:'Jul 19',v:'New York',vn:'MetLife Stadium'},
+  ],
+  third: [
+    {id:103,from:[101,102],d:'Jul 18',v:'Miami',isThird:true},
+  ],
+};
+
+// Store knockout results: { matchId: { t1:'Team A', t2:'Team B', s1:2, s2:1 } }
+let koResults = {};
+// Load from Supabase results
+function loadKOResults() {
+  koResults = (results.knockout || {});
+}
+
+function getMatchWinner(matchId) {
+  const r = koResults[matchId];
+  if (!r || r.s1 === undefined || r.s2 === undefined) return null;
+  if (r.s1 > r.s2) return r.t1;
+  if (r.s2 > r.s1) return r.t2;
+  if (r.pw) return r.pw; // penalty winner
+  return null;
+}
+
+function getMatchLoser(matchId) {
+  const r = koResults[matchId];
+  if (!r || r.s1 === undefined || r.s2 === undefined) return null;
+  const w = getMatchWinner(matchId);
+  return w === r.t1 ? r.t2 : r.t1;
+}
+
+function getTeamsForMatch(match) {
+  if (match.t1 && match.t2) return { t1: match.t1, t2: match.t2 };
+  if (match.from) {
+    const t1 = match.isThird ? getMatchLoser(match.from[0]) : getMatchWinner(match.from[0]);
+    const t2 = match.isThird ? getMatchLoser(match.from[1]) : getMatchWinner(match.from[1]);
+    return { t1: t1 || 'TBD', t2: t2 || 'TBD' };
+  }
+  return { t1: 'TBD', t2: 'TBD' };
+}
+
+function renderMatchBox(match) {
+  const { t1, t2 } = getTeamsForMatch(match);
+  const r = koResults[match.id];
+  const hasResult = r && r.s1 !== undefined;
+  const winner = getMatchWinner(match.id);
+
+  return `<div class="bm ${hasResult?'has-result':''}">
+    <div class="bm-date">${match.d}${match.v ? ' · ' + match.v : ''}</div>
+    <div class="bm-team ${winner===t1?'winner':''} ${hasResult&&winner!==t1?'loser':''}">
+      <span class="name">${t1!=='TBD'?t1:'<span class="bm-tbd">TBD</span>'} ${t1!=='TBD'?'<span class="bm-rank">('+( TEAM_RANK[t1]||'?')+')</span>':''}</span>
+      ${hasResult?`<span class="score">${r.s1}</span>`:''}
+    </div>
+    <div class="bm-team ${winner===t2?'winner':''} ${hasResult&&winner!==t2?'loser':''}">
+      <span class="name">${t2!=='TBD'?t2:'<span class="bm-tbd">TBD</span>'} ${t2!=='TBD'?'<span class="bm-rank">('+(TEAM_RANK[t2]||'?')+')</span>':''}</span>
+      ${hasResult?`<span class="score">${r.s2}</span>`:''}
+    </div>
+  </div>`;
+}
+
+function renderBracket() {
+  loadKOResults();
+
+  // ── Tree structure (from[] defines order) ──────────────────────
+  // Left half feeds SF[0]=101, right half feeds SF[1]=102
+  // R32 order derived from tree traversal of from[] fields
+
+  const byId = {};
+  [...BRACKET.r32,...BRACKET.r16,...BRACKET.qf,...BRACKET.sf,...BRACKET.final,...BRACKET.third]
+    .forEach(m => byId[m.id] = m);
+
+  // Get ordered R32 matches for one SF branch (depth-first, leaf order)
+  function leaves(id) {
+    const m = byId[id];
+    if (!m || !m.from) return [id];
+    return [...leaves(m.from[0]), ...leaves(m.from[1])];
+  }
+
+  // Left branch: SF id 101
+  const leftR32ids  = leaves(101);                          // 8 r32 ids
+  const leftR32     = leftR32ids.map(id => byId[id]);
+  const leftR16ids  = [byId[101].from[0], byId[101].from[1]].flatMap(qfid => byId[qfid].from);
+  const leftR16     = leftR16ids.map(id => byId[id]);
+  const leftQFids   = byId[101].from;
+  const leftQF      = leftQFids.map(id => byId[id]);
+  const leftSF      = byId[101];
+
+  // Right branch: SF id 102
+  const rightR32ids = leaves(102);
+  const rightR32    = rightR32ids.map(id => byId[id]);
+  const rightR16ids = [byId[102].from[0], byId[102].from[1]].flatMap(qfid => byId[qfid].from);
+  const rightR16    = rightR16ids.map(id => byId[id]);
+  const rightQFids  = byId[102].from;
+  const rightQF     = rightQFids.map(id => byId[id]);
+  const rightSF     = byId[102];
+
+  const finalMatch = BRACKET.final[0];
+  const thirdMatch = BRACKET.third[0];
+
+  // ── Card renderer ──────────────────────────────────────────────
+  function card(match, opts={}) {
+    const {t1,t2}  = getTeamsForMatch(match);
+    const kr       = koResults[match.id] || {};
+    const has      = kr.s1 !== undefined && kr.s2 !== undefined;
+    const win      = getMatchWinner(match.id);
+    const isFinal  = opts.final;
+    const border   = has ? '#50c878' : isFinal ? 'rgba(240,192,64,0.5)' : 'rgba(255,255,255,0.12)';
+    const bg       = isFinal ? 'rgba(240,192,64,0.07)' : 'rgba(0,0,0,0.28)';
+
+    function teamLine(name, score, isW) {
+      const tbd = !name || name==='TBD';
+      const col = isW ? 'var(--gold)' : (has&&!isW ? 'rgba(255,255,255,0.28)' : 'var(--cream)');
+      const pkTag = (kr.pw && (kr.s1===kr.s2)) ? (isW ? ' <span style="font-size:8px;color:#80f0a0;">(P)</span>' : '') : '';
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:2px 0;">
+        <span style="font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;color:${col};${isW?'font-weight:600':''}">
+          ${tbd ? '<em style="opacity:0.35">TBD</em>' : name}${pkTag}
+        </span>
+        ${has&&!tbd ? `<span style="font-family:'Bebas Neue';font-size:15px;color:${isW?'#80f0a0':col};margin-left:6px;flex-shrink:0;">${score??''}</span>` : ''}
+      </div>`;
+    }
+
+    return `<div style="background:${bg};border:1px solid ${border};border-radius:7px;padding:5px 8px;width:152px;flex-shrink:0;">
+      <div style="font-size:8px;color:var(--muted);margin-bottom:3px;white-space:nowrap;overflow:hidden;">${match.d||''}${match.v?' · '+match.v:''}</div>
+      ${teamLine(t1,kr.s1,win===t1)}
+      <div style="border-top:1px solid rgba(255,255,255,0.06);margin:1px 0;"></div>
+      ${teamLine(t2,kr.s2,win===t2)}
+    </div>`;
+  }
+
+  // ── Connector CSS helpers ──────────────────────────────────────
+  // Each "pair" is two cards connected to the next round.
+  // We use a flex column of pairs, with CSS borders drawing the lines.
+
+  const LC = 'rgba(255,255,255,0.2)';  // line color
+
+  // Wrap two cards in a "pair" div that draws connector lines on the right
+  function pair(cardA, cardB, dir='right') {
+    // dir='right': lines exit right side (left bracket)
+    // dir='left':  lines exit left side (right bracket)
+    const borderSide = dir==='right' ? 'border-right' : 'border-left';
+    const radius1 = dir==='right' ? 'border-top-right-radius' : 'border-top-left-radius';
+    const radius2 = dir==='right' ? 'border-bottom-right-radius' : 'border-bottom-left-radius';
+    // Each card gets a half-border that meets in the middle
+    return `<div style="display:flex;flex-direction:column;gap:8px;justify-content:center;flex:1;">
+      <div style="position:relative;">
+        <div style="position:absolute;top:50%;${dir==='right'?'right:-20px':'left:-20px'};width:20px;height:50%;${borderSide}:1px solid ${LC};border-top:1px solid ${LC};${radius1}:4px;"></div>
+        ${cardA}
+      </div>
+      <div style="position:relative;">
+        <div style="position:absolute;bottom:50%;${dir==='right'?'right:-20px':'left:-20px'};width:20px;height:50%;${borderSide}:1px solid ${LC};border-bottom:1px solid ${LC};${radius2}:4px;"></div>
+        ${cardB}
+      </div>
+    </div>`;
+  }
+
+  // Entry line on the incoming side of a card
+  function withEntry(cardHTML, dir='right') {
+    const side = dir==='right' ? 'left' : 'right';
+    return `<div style="position:relative;">
+      <div style="position:absolute;top:50%;${side}:-20px;width:20px;height:1px;background:${LC};"></div>
+      ${cardHTML}
+    </div>`;
+  }
+
+  // ── Build one bracket half ─────────────────────────────────────
+  // Returns HTML for R32+R16+QF+SF columns, direction = 'right' (left half) or 'left' (right half)
+  function buildHalf(r32, r16, qf, sf, dir) {
+    const pad = 20; // connector width
+
+    // R32: 8 cards in 4 pairs
+    const r32col = `<div style="display:flex;flex-direction:column;gap:0;width:152px;">
+      ${[0,1,2,3].map(i => `
+        <div style="display:flex;flex-direction:column;flex:1;">
+          ${pair(card(r32[i*2]), card(r32[i*2+1]), dir)}
+        </div>
+      `).join('')}
+    </div>`;
+
+    // Gap between R32 and R16 (the 20px connector space)
+    const gap = `<div style="width:${pad}px;flex-shrink:0;"></div>`;
+
+    // R16: 4 cards in 2 pairs
+    const r16col = `<div style="display:flex;flex-direction:column;width:152px;justify-content:space-around;gap:0;">
+      ${[0,1].map(i => `
+        <div style="display:flex;flex-direction:column;flex:1;justify-content:center;">
+          ${pair(withEntry(card(r16[i*2]),dir), withEntry(card(r16[i*2+1]),dir), dir)}
+        </div>
+      `).join('')}
+    </div>`;
+
+    // QF: 2 cards in 1 pair
+    const qfcol = `<div style="display:flex;flex-direction:column;width:152px;justify-content:center;">
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+        ${pair(withEntry(card(qf[0]),dir), withEntry(card(qf[1]),dir), dir)}
+      </div>
+    </div>`;
+
+    // SF: 1 card
+    const sfcol = `<div style="display:flex;flex-direction:column;width:152px;justify-content:center;">
+      ${withEntry(card(sf),dir)}
+    </div>`;
+
+    if (dir==='right') {
+      return `<div style="display:flex;align-items:stretch;gap:0;">
+        ${r32col}${gap}${r16col}${gap}${qfcol}${gap}${sfcol}
+      </div>`;
+    } else {
+      return `<div style="display:flex;align-items:stretch;gap:0;">
+        ${sfcol}${gap}${qfcol}${gap}${r16col}${gap}${r32col}
+      </div>`;
+    }
+  }
+
+  const leftHTML  = buildHalf(leftR32,  leftR16,  leftQF,  leftSF,  'right');
+  const rightHTML = buildHalf(rightR32, rightR16, rightQF, rightSF, 'left');
+
+  // Centre column: SF lines + Final + 3rd
+  const centre = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;flex-shrink:0;width:172px;padding:0 10px;">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:12px;color:var(--gold);letter-spacing:0.12em;text-align:center;margin-bottom:4px;">FINAL<br><span style="font-size:9px;color:var(--muted);font-weight:400;">Jul 19 · MetLife</span></div>
+    ${card(finalMatch,{final:true})}
+    <div style="font-size:9px;color:var(--muted);text-align:center;margin-top:8px;">3rd Place · Jul 18 · Atlanta</div>
+    ${card(thirdMatch)}
+  </div>`;
+
+  document.getElementById('bracket').innerHTML = `
+    <div class="card" style="padding:16px 12px;">
+      <div class="card-title">🏆 Knockout Bracket</div>
+      <div class="card-sub">Scroll horizontally · Winners auto-flow from Scoring tab</div>
+
+      <div style="overflow-x:auto;margin-top:12px;padding-bottom:12px;">
+        <div style="display:inline-flex;align-items:stretch;gap:0;min-width:max-content;">
+
+          <!-- Round labels row above -->
+          <!-- Left half -->
+          <div style="display:flex;flex-direction:column;">
+            <div style="display:flex;gap:0;margin-bottom:8px;">
+              <div style="width:152px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:11px;color:var(--gold);letter-spacing:0.1em;">R32</div>
+              <div style="width:20px;"></div>
+              <div style="width:152px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:11px;color:var(--gold);letter-spacing:0.1em;">R16</div>
+              <div style="width:20px;"></div>
+              <div style="width:152px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:11px;color:var(--gold);letter-spacing:0.1em;">QF</div>
+              <div style="width:20px;"></div>
+              <div style="width:152px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:11px;color:var(--gold);letter-spacing:0.1em;">SF</div>
+            </div>
+            <div style="flex:1;">${leftHTML}</div>
+          </div>
+
+          <!-- SF→Final connector left -->
+          <div style="width:20px;display:flex;align-items:center;flex-shrink:0;">
+            <div style="width:20px;height:1px;background:${LC};"></div>
+          </div>
+
+          <!-- Centre -->
+          ${centre}
+
+          <!-- SF→Final connector right -->
+          <div style="width:20px;display:flex;align-items:center;flex-shrink:0;">
+            <div style="width:20px;height:1px;background:${LC};"></div>
+          </div>
+
+          <!-- Right half -->
+          <div style="display:flex;flex-direction:column;">
+            <div style="display:flex;gap:0;margin-bottom:8px;">
+              <div style="width:152px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:11px;color:var(--gold);letter-spacing:0.1em;">SF</div>
+              <div style="width:20px;"></div>
+              <div style="width:152px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:11px;color:var(--gold);letter-spacing:0.1em;">QF</div>
+              <div style="width:20px;"></div>
+              <div style="width:152px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:11px;color:var(--gold);letter-spacing:0.1em;">R16</div>
+              <div style="width:20px;"></div>
+              <div style="width:152px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:11px;color:var(--gold);letter-spacing:0.1em;">R32</div>
+            </div>
+            <div style="flex:1;">${rightHTML}</div>
+          </div>
+
+        </div>
+      </div>
+
+      <div style="font-size:11px;color:var(--muted);margin-top:4px;">Enter results in ⚽ Scoring → Knockout section. Winners flow here automatically.</div>
+    </div>
+  `;
+}
+
+window.renderBracket = renderBracket;
+
+// =====================================================
+// TEAMS — Link to ESPN squad pages
+// =====================================================
+function renderTeams() {
+  document.getElementById('teams').innerHTML = `
+    <div class="card">
+      <div class="card-title">👥 Team Squads</div>
+      <div class="card-sub">Player names, positions, clubs, caps, goals — tap a team to view on Wikipedia</div>
+
+      <a href="https://www.espn.com/soccer/story/_/id/48757621/2026-world-cup-squad-lists-players-announced-all-48-teams" target="_blank" rel="noopener"
+        style="display:block; padding:12px 16px; background:rgba(240,192,64,0.08); border:1px solid rgba(240,192,64,0.2); border-radius:10px; margin-bottom:10px; text-decoration:none; color:var(--gold); font-size:13px;"
+        onmouseover="this.style.background='rgba(240,192,64,0.15)'" onmouseout="this.style.background='rgba(240,192,64,0.08)'">
+        📋 All 48 squads on ESPN →
+      </a>
+      <a href="https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_squads" target="_blank" rel="noopener"
+        style="display:block; padding:12px 16px; background:rgba(112,160,240,0.08); border:1px solid rgba(112,160,240,0.2); border-radius:10px; margin-bottom:20px; text-decoration:none; color:#80a8f0; font-size:13px;"
+        onmouseover="this.style.background='rgba(112,160,240,0.15)'" onmouseout="this.style.background='rgba(112,160,240,0.08)'">
+        📖 All 48 squads on Wikipedia (detailed stats) →
+      </a>
+
+      ${GROUP_KEYS.map(g => `
+        <div style="margin-bottom:20px;">
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:17px; color:var(--gold); margin-bottom:8px; padding-bottom:4px; border-bottom:1px solid rgba(255,255,255,0.06);">Group ${g}</div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            ${GROUPS[g].map(t => {
+              const anchor = TEAM_WIKI_ANCHORS[t] || t.replace(/ /g,'_');
+              const wikiUrl = 'https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_squads#' + anchor;
+              return `
+              <a href="${wikiUrl}" target="_blank" rel="noopener" style="
+                display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:10px;
+                border:1px solid var(--card-border); background:rgba(0,0,0,0.2);
+                text-decoration:none; color:var(--cream); transition:all 0.15s;
+              " onmouseover="this.style.borderColor='var(--gold)';this.style.background='rgba(240,192,64,0.1)'"
+                 onmouseout="this.style.borderColor='var(--card-border)';this.style.background='rgba(0,0,0,0.2)'">
+                <div style="flex:1;">
+                  <div style="font-size:14px; font-weight:500;">${t} <span style="font-size:11px; color:var(--muted); font-weight:400;">(#${TEAM_RANK[t]||'?'})</span></div>
+                  <div style="font-size:10px; color:var(--muted); margin-top:2px;">Squad · Clubs · Stats →</div>
+                </div>
+              </a>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+window.renderTeams = renderTeams;
+
+// =====================================================
+// PICKS
+// =====================================================
+function renderPicks() {
+  if (currentPlayer === null) return;
+  const picks = getMyPicks();
+
+  // Build group selects with 1st and 2nd place
+  const groupSelects = GROUP_KEYS.map(g => {
+    const first = (picks.group1st||{})[g] || '';
+    const second = (picks.group2nd||{})[g] || '';
+    // Filter out selected team from the other dropdown
+    const teamsFor1st = GROUPS[g];
+    const teamsFor2nd = GROUPS[g];
+    return `
+    <div class="group-pick">
+      <label>Group ${g}</label>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">${GROUPS[g].join(', ')}</div>
+      <label style="font-size:10px; color:var(--gold); display:block; margin:6px 0 3px; letter-spacing:0.08em;">1ST</label>
+      <select onchange="window.setGroup1st('${g}', this.value)">
+        <option value="">— pick —</option>
+        ${teamsFor1st.map(t => `<option value="${t}" ${first===t?'selected':''} ${second===t?'disabled':''}>${t}</option>`).join('')}
+      </select>
+      <label style="font-size:10px; color:var(--muted); display:block; margin:6px 0 3px; letter-spacing:0.08em;">2ND</label>
+      <select onchange="window.setGroup2nd('${g}', this.value)">
+        <option value="">— pick —</option>
+        ${teamsFor2nd.map(t => `<option value="${t}" ${second===t?'selected':''} ${first===t?'disabled':''}>${t}</option>`).join('')}
+      </select>
+    </div>
+  `}).join('');
+
+  // Collect all qualified teams (1st + 2nd from groups) for Top 8 selection
+  const qualified = [];
+  GROUP_KEYS.forEach(g => {
+    if ((picks.group1st||{})[g]) qualified.push((picks.group1st||{})[g]);
+    if ((picks.group2nd||{})[g]) qualified.push((picks.group2nd||{})[g]);
+  });
+
+  // Already-picked helpers for duplicate prevention
+  const top8Picks = picks.top8 || [];
+  const top4Picks = picks.top4 || [];
+
+  function top8Options(slotIdx) {
+    const alreadyPicked = top8Picks.filter((t, j) => t && j !== slotIdx);
+    const currentVal = top8Picks[slotIdx] || '';
+    const pool = qualified.length > 0 ? qualified : ALL_TEAMS;
+    return `<option value="">— pick —</option>` + pool.map(t => {
+      const sel = currentVal === t ? 'selected' : '';
+      const dis = alreadyPicked.includes(t) ? 'disabled' : '';
+      const style = dis ? 'style="color:#555;"' : '';
+      return `<option value="${t}" ${sel} ${dis} ${style}>${t}${dis ? ' ✓' : ''}</option>`;
+    }).join('');
+  }
+
+  function top4Options(slotIdx) {
+    const alreadyPicked = top4Picks.filter((t, j) => t && j !== slotIdx);
+    const currentVal = top4Picks[slotIdx] || '';
+    const pool = top8Picks.filter(t => t);
+    if (pool.length === 0) return `<option value="">— fill Top 8 first —</option>`;
+    return `<option value="">— pick —</option>` + pool.map(t => {
+      const sel = currentVal === t ? 'selected' : '';
+      const dis = alreadyPicked.includes(t) ? 'disabled' : '';
+      const style = dis ? 'style="color:#555;"' : '';
+      return `<option value="${t}" ${sel} ${dis} ${style}>${t}${dis ? ' ✓' : ''}</option>`;
+    }).join('');
+  }
+
+  // Finalists (2 teams in the final)
+  const finalistsPicks = picks.finalists || ['',''];
+
+  function finalistsOptions(slotIdx) {
+    const alreadyPicked = finalistsPicks.filter((t, j) => t && j !== slotIdx);
+    const currentVal = finalistsPicks[slotIdx] || '';
+    const pool = top4Picks.filter(t => t);
+    if (pool.length === 0) return `<option value="">— fill Top 4 first —</option>`;
+    return `<option value="">— pick —</option>` + pool.map(t => {
+      const sel = currentVal === t ? 'selected' : '';
+      const dis = alreadyPicked.includes(t) ? 'disabled' : '';
+      const style = dis ? 'style="color:#555;"' : '';
+      return `<option value="${t}" ${sel} ${dis} ${style}>${t}${dis ? ' ✓' : ''}</option>`;
+    }).join('');
+  }
+
+  function championOptions() {
+    const pool = finalistsPicks.filter(t => t);
+    const currentVal = picks.champion || '';
+    if (pool.length === 0) return `<option value="">— fill Finalists first —</option>`;
+    return `<option value="">— pick your champion —</option>` + pool.map(t => {
+      const sel = currentVal === t ? 'selected' : '';
+      return `<option value="${t}" ${sel}>${t}</option>`;
+    }).join('');
+  }
+
+  document.getElementById('picks').innerHTML = `
+    ${playerBanner()}
+    <div class="deadline-banner">⏰ Group picks: before June 11 (opening match) · Knockout picks: before June 28 (Round of 32)</div>
+
+    <div class="card">
+      <div class="card-title">${PLAYERS[currentPlayer]}'s Predictions</div>
+      <div class="card-sub">All picks auto-save and sync across devices</div>
+
+      <!-- STEP 1: Groups -->
+      <div class="pred-section">
+        <div class="badge badge-blue">Step 1 · Group Stage — 3 pts each correct pick</div>
+        <div style="font-size:13px; color:var(--cream); margin-bottom:12px;">Pick 1st and 2nd place for each group</div>
+        <div class="group-grid">${groupSelects}</div>
+      </div>
+
+      <hr>
+
+      <!-- STEP 2: Top 8 -->
+      <div class="pred-section">
+        <div class="badge badge-gold">Step 2 · Quarter-finalists (Top 8) — 4 pts each</div>
+        <div style="font-size:13px; color:var(--cream); margin-bottom:12px;">Which 8 teams will make the quarter-finals?${qualified.length > 0 ? ' <span style="color:var(--muted); font-style:italic;">(your group picks shown first)</span>' : ''}</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+        ${[0,1,2,3,4,5,6,7].map(i => `
+          <div>
+            <label class="field-label">QF spot ${i+1}</label>
+            <select onchange="window.setArrPick('top8',${i},this.value)">
+              ${top8Options(i)}
+            </select>
+          </div>
+        `).join('')}
+        </div>
+      </div>
+
+      <hr>
+
+      <!-- STEP 3: Top 4 -->
+      <div class="pred-section">
+        <div class="badge badge-gold">Step 3 · Semi-finalists (Top 4) — 10 pts each</div>
+        <div style="font-size:13px; color:var(--cream); margin-bottom:12px;">Which 4 teams will reach the semi-finals?</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+        ${[0,1,2,3].map(i => `
+          <div>
+            <label class="field-label">Semi-finalist ${i+1}</label>
+            <select onchange="window.setArrPick('top4',${i},this.value)">
+              ${top4Options(i)}
+            </select>
+          </div>
+        `).join('')}
+        </div>
+      </div>
+
+      <hr>
+
+      <!-- STEP 4: Finalists -->
+      <div class="pred-section">
+        <div class="badge badge-gold">Step 4 · Finalists — 15 pts each</div>
+        <div style="font-size:13px; color:var(--cream); margin-bottom:12px;">Which 2 teams will play in the final?</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+        ${[0,1].map(i => `
+          <div>
+            <label class="field-label">Finalist ${i+1}</label>
+            <select onchange="window.setArrPick('finalists',${i},this.value)">
+              ${finalistsOptions(i)}
+            </select>
+          </div>
+        `).join('')}
+        </div>
+      </div>
+
+      <hr>
+
+      <!-- STEP 5: Champion -->
+      <div class="pred-section">
+        <div class="badge badge-gold" style="background:rgba(240,192,64,0.25); font-size:12px;">Step 5 · Champion — 25 pts</div>
+        <div style="font-size:13px; color:var(--cream); margin-bottom:12px;">Who lifts the trophy? 🏆</div>
+        <select onchange="window.setPick('champion', this.value)" style="font-size:16px; padding:14px;">
+          ${championOptions()}
+        </select>
+      </div>
+    </div>
+  `;
+}
+
+window.setPick = function(key, val) { getMyPicks()[key] = val; debounceSave(); renderPicks(); };
+window.setArrPick = function(arr, idx, val) { const p = getMyPicks(); if(!p[arr]) p[arr]=[]; p[arr][idx] = val; debounceSave(); renderPicks(); };
+window.setGroup1st = function(g, val) { const p = getMyPicks(); if(!p.group1st) p.group1st={}; p.group1st[g] = val; debounceSave(); renderPicks(); };
+window.setGroup2nd = function(g, val) { const p = getMyPicks(); if(!p.group2nd) p.group2nd={}; p.group2nd[g] = val; debounceSave(); renderPicks(); };
+
+// =====================================================
+// BONUS
+// =====================================================
+function renderBonus() {
+  if (currentPlayer === null) return;
+  const picks = getMyPicks();
+
+  document.getElementById('bonus').innerHTML = `
+    ${playerBanner()}
+    <div class="deadline-banner">🔥 Submit bonus bets before the tournament — no editing after!</div>
+    <div class="card">
+      <div class="card-title">${PLAYERS[currentPlayer]}'s Bonus Bets</div>
+      <div class="card-sub">Locked before tournament start</div>
+      <div class="bonus-grid">
+        ${BONUS_BETS.map(b => {
+          const val = (picks.bonus||{})[b.id] || '';
+          const isCustom = b.suggestions && val && !b.suggestions.includes(val);
+          let input = '';
+          if (b.type === 'yesno') {
+            input = `<select onchange="window.setBonusPick('${b.id}',this.value)"><option value="">— pick —</option><option value="yes" ${val==='yes'?'selected':''}>Yes</option><option value="no" ${val==='no'?'selected':''}>No</option></select>`;
+          } else if (b.type === 'host') {
+            input = `<select onchange="window.setBonusPick('${b.id}',this.value)"><option value="">— pick —</option>${['USA','Canada','Mexico'].map(t=>`<option value="${t}" ${val===t?'selected':''}>${t}</option>`).join('')}</select>`;
+          } else if (b.type === 'team') {
+            input = `<select onchange="window.setBonusPick('${b.id}',this.value)"><option value="">— pick —</option>${ALL_TEAMS.map(t=>`<option value="${t}" ${val===t?'selected':''}>${t}</option>`).join('')}</select>`;
+          } else if (b.type === 'player') {
+            input = `
+              <select onchange="window.handleBonusSelect('${b.id}',this.value)" style="margin-bottom:6px;">
+                <option value="">— pick —</option>
+                ${b.suggestions.map(s => `<option value="${s}" ${val===s?'selected':''}>${s}</option>`).join('')}
+                <option value="__other" ${isCustom?'selected':''}>✏️ Other...</option>
+              </select>
+              <input type="text" id="bonus-custom-${b.id}" placeholder="Type player name..." value="${isCustom ? val : ''}"
+                oninput="window.setBonusPick('${b.id}',this.value)"
+                style="display:${isCustom ? 'block' : 'none'}; margin-top:4px; font-size:12px;">
+            `;
+          } else {
+            input = `<input type="text" placeholder="Type..." value="${val}" oninput="window.setBonusPick('${b.id}',this.value)">`;
+          }
+          return `
+          <div class="bonus-card">
+            <div class="badge badge-red" style="font-size:10px;">${b.pts} pts</div>
+            <h4>${b.label}</h4>
+            <div class="bonus-pts-label">${b.desc}</div>
+            ${input}
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="chaos-box">
+        <h4>🎲 Chaos Pick — 20 pts</h4>
+        <p>One outrageous prediction. Family votes if it counts.</p>
+        <input type="text" placeholder='e.g. "A goalkeeper scores in the final..."' value="${picks.chaos||''}" oninput="window.setChaosPick(this.value)">
+      </div>
+    </div>
+  `;
+}
+
+window.handleBonusSelect = function(id, val) {
+  const customInput = document.getElementById('bonus-custom-' + id);
+  if (val === '__other') {
+    if (customInput) { customInput.style.display = 'block'; customInput.focus(); }
+    window.setBonusPick(id, '');
+  } else {
+    if (customInput) { customInput.style.display = 'none'; customInput.value = ''; }
+    window.setBonusPick(id, val);
+  }
+};
+window.setBonusPick = function(id, val) { const p = getMyPicks(); if(!p.bonus) p.bonus={}; p.bonus[id]=val; debounceSave(); };
+window.setChaosPick = function(val) { getMyPicks().chaos = val; debounceSave(); };
+
+// =====================================================
+// EVERYONE — View all players' picks without switching
+// =====================================================
+function renderEveryone() {
+  if (currentPlayer === null) return;
+
+  function getPlayerPicks(name) { return allPicks[name] || emptyPicks(); }
+
+  // Group picks comparison
+  const groupRows = GROUP_KEYS.map(g => `
+    <tr>
+      <td style="padding:8px 10px; font-weight:500; border-bottom:1px solid rgba(255,255,255,0.04); white-space:nowrap;">Group ${g}</td>
+      ${PLAYERS.map((name, i) => {
+        const p = getPlayerPicks(name);
+        const first = (p.group1st||{})[g] || '';
+        const second = (p.group2nd||{})[g] || '';
+        return `<td style="padding:8px 6px; border-bottom:1px solid rgba(255,255,255,0.04); font-size:12px; color:${PLAYER_COLORS[i]};">
+          ${first ? `<div>1. ${first}</div>` : '<div style="color:var(--muted);">—</div>'}
+          ${second ? `<div style="opacity:0.7;">2. ${second}</div>` : ''}
+        </td>`;
+      }).join('')}
+    </tr>
+  `).join('');
+
+  // Knockout picks comparison
+  function pickRow(label, getValue) {
+    return `<tr>
+      <td style="padding:8px 10px; font-weight:500; border-bottom:1px solid rgba(255,255,255,0.04); font-size:13px;">${label}</td>
+      ${PLAYERS.map((name, i) => {
+        const val = getValue(getPlayerPicks(name));
+        return `<td style="padding:8px 6px; border-bottom:1px solid rgba(255,255,255,0.04); font-size:12px; color:${PLAYER_COLORS[i]};">${val || '<span style="color:var(--muted);">—</span>'}</td>`;
+      }).join('')}
+    </tr>`;
+  }
+
+  // Bonus picks comparison
+  const bonusRows = BONUS_BETS.map(b => pickRow(b.label, p => (p.bonus||{})[b.id] || '')).join('');
+
+  document.getElementById('everyone').innerHTML = `
+    <div class="card">
+      <div class="card-title">👀 Everyone's Picks</div>
+      <div class="card-sub">See all predictions at a glance — no player switching needed</div>
+
+      <!-- Champion & Finals -->
+      <div style="margin-bottom:24px;">
+        <div class="badge badge-gold">Champion & Finals</div>
+        <div style="overflow-x:auto;">
+          <table class="scoreboard-table" style="font-size:13px;">
+            <thead><tr>
+              <th style="font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); padding:8px 10px;">Pick</th>
+              ${PLAYERS.map((n, i) => `<th style="color:${PLAYER_COLORS[i]}; font-size:10px; text-transform:uppercase; letter-spacing:0.1em; padding:8px 6px;">${n}</th>`).join('')}
+            </tr></thead>
+            <tbody>
+              ${pickRow('🏆 Champion', p => p.champion ? `<strong>${p.champion}</strong>` : '')}
+              ${pickRow('Finalist 1', p => (p.finalists||[])[0])}
+              ${pickRow('Finalist 2', p => (p.finalists||[])[1])}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Top 4 -->
+      <div style="margin-bottom:24px;">
+        <div class="badge badge-gold">Semi-finalists (Top 4)</div>
+        <div style="overflow-x:auto;">
+          <table class="scoreboard-table" style="font-size:13px;">
+            <thead><tr>
+              <th style="font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); padding:8px 10px;">#</th>
+              ${PLAYERS.map((n, i) => `<th style="color:${PLAYER_COLORS[i]}; font-size:10px; text-transform:uppercase; letter-spacing:0.1em; padding:8px 6px;">${n}</th>`).join('')}
+            </tr></thead>
+            <tbody>
+              ${[0,1,2,3].map(j => pickRow(j+1, p => (p.top4||[])[j])).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Top 8 -->
+      <div style="margin-bottom:24px;">
+        <div class="badge badge-gold">Quarter-finalists (Top 8)</div>
+        <div style="overflow-x:auto;">
+          <table class="scoreboard-table" style="font-size:13px;">
+            <thead><tr>
+              <th style="font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); padding:8px 10px;">#</th>
+              ${PLAYERS.map((n, i) => `<th style="color:${PLAYER_COLORS[i]}; font-size:10px; text-transform:uppercase; letter-spacing:0.1em; padding:8px 6px;">${n}</th>`).join('')}
+            </tr></thead>
+            <tbody>
+              ${[0,1,2,3,4,5,6,7].map(j => pickRow(j+1, p => (p.top8||[])[j])).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Groups -->
+      <div style="margin-bottom:24px;">
+        <div class="badge badge-blue">Group Stage Picks</div>
+        <div style="overflow-x:auto;">
+          <table class="scoreboard-table" style="font-size:13px;">
+            <thead><tr>
+              <th style="font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); padding:8px 10px;">Group</th>
+              ${PLAYERS.map((n, i) => `<th style="color:${PLAYER_COLORS[i]}; font-size:10px; text-transform:uppercase; letter-spacing:0.1em; padding:8px 6px;">${n}</th>`).join('')}
+            </tr></thead>
+            <tbody>${groupRows}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bonus -->
+      <div style="margin-bottom:24px;">
+        <div class="badge badge-red">Bonus Bets</div>
+        <div style="overflow-x:auto;">
+          <table class="scoreboard-table" style="font-size:13px;">
+            <thead><tr>
+              <th style="font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); padding:8px 10px;">Bet</th>
+              ${PLAYERS.map((n, i) => `<th style="color:${PLAYER_COLORS[i]}; font-size:10px; text-transform:uppercase; letter-spacing:0.1em; padding:8px 6px;">${n}</th>`).join('')}
+            </tr></thead>
+            <tbody>
+              ${bonusRows}
+              ${pickRow('🎲 Chaos Pick', p => p.chaos ? `<em>${p.chaos}</em>` : '')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="text-align:center;">
+        <button class="btn btn-outline" onclick="window.refreshData()">🔄 Refresh data</button>
+      </div>
+    </div>
+  `;
+}
+
+// =====================================================
+// AUTO-FETCH: Free APIs (no key needed!)
+// =====================================================
+const TEAM_NAME_MAP = {
+  'Mexico':'Mexico', 'South Africa':'South Africa', 'Korea Republic':'South Korea', 'South Korea':'South Korea',
+  'Czech Republic':'Czechia', 'Czechia':'Czechia', 'Canada':'Canada', 'Switzerland':'Switzerland',
+  'Qatar':'Qatar', 'Bosnia and Herzegovina':'Bosnia', 'Bosnia & Herzegovina':'Bosnia', 'Bosnia':'Bosnia',
+  'Brazil':'Brazil', 'Morocco':'Morocco', 'Haiti':'Haiti', 'Scotland':'Scotland',
+  'United States':'USA', 'USA':'USA', 'Paraguay':'Paraguay', 'Australia':'Australia',
+  'Turkey':'Türkiye', 'Türkiye':'Türkiye',
+  'Germany':'Germany', 'Curaçao':'Curaçao', 'Curacao':'Curaçao',
+  'Ivory Coast':'Ivory Coast', "Côte d'Ivoire":'Ivory Coast', 'Ecuador':'Ecuador',
+  'Netherlands':'Netherlands', 'Japan':'Japan', 'Sweden':'Sweden', 'Tunisia':'Tunisia',
+  'Belgium':'Belgium', 'Egypt':'Egypt', 'Iran':'Iran', 'New Zealand':'New Zealand',
+  'Spain':'Spain', 'Cape Verde':'Cape Verde', 'Cabo Verde':'Cape Verde',
+  'Saudi Arabia':'Saudi Arabia', 'Uruguay':'Uruguay',
+  'France':'France', 'Senegal':'Senegal', 'Norway':'Norway', 'Iraq':'Iraq',
+  'Argentina':'Argentina', 'Algeria':'Algeria', 'Austria':'Austria', 'Jordan':'Jordan',
+  'Portugal':'Portugal', 'DR Congo':'DR Congo', 'Congo DR':'DR Congo',
+  'Uzbekistan':'Uzbekistan', 'Colombia':'Colombia',
+  'England':'England', 'Croatia':'Croatia', 'Ghana':'Ghana', 'Panama':'Panama',
+};
+
+function mapTeamName(apiName) { return TEAM_NAME_MAP[apiName] || apiName; }
+
+function groupFromName(groupStr) {
+  if (!groupStr) return null;
+  const match = groupStr.match(/[A-L]$/);
+  return match ? match[0] : null;
+}
+
+function applyMatchResult(home, away, homeScore, awayScore) {
+  // Find which group this match belongs to
+  let foundGroup = null;
+  for (const g of GROUP_KEYS) {
+    const teams = GROUPS[g];
+    if (teams.includes(home) && teams.includes(away)) { foundGroup = g; break; }
+  }
+  if (!foundGroup) return false;
+
+  const groupMatches = getGroupMatches(foundGroup);
+  const idx = groupMatches.findIndex(gm =>
+    (gm[0] === home && gm[1] === away) || (gm[0] === away && gm[1] === home)
+  );
+  if (idx === -1) return false;
+
+  if (!results.matches) results.matches = {};
+  if (!results.matches[foundGroup]) results.matches[foundGroup] = [];
+
+  if (groupMatches[idx][0] === home) {
+    results.matches[foundGroup][idx] = { h: homeScore, a: awayScore };
+  } else {
+    results.matches[foundGroup][idx] = { h: awayScore, a: homeScore };
+  }
+
+  // Auto-calc standings if all played
+  const { sorted } = calcGroupStandings(foundGroup, results.matches[foundGroup]);
+  const mr = results.matches[foundGroup] || [];
+  const allPlayed = groupMatches.every((_, i) => mr[i] && mr[i].h !== '' && mr[i].h !== undefined);
+  if (allPlayed) {
+    if (!results.group1st) results.group1st = {};
+    if (!results.group2nd) results.group2nd = {};
+    results.group1st[foundGroup] = sorted[0];
+    results.group2nd[foundGroup] = sorted[1];
+  }
+  return true;
+}
+
+async function fetchAPIResults() {
+  setSyncStatus('saving', '⟳ Fetching results from ESPN...');
+  let updated = 0;
+
+  try {
+    // Fetch all group stage dates (June 11-27)
+    const resp = await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/scoreboard?limit=200&dates=20260611-20260720');
+    if (!resp.ok) throw new Error('ESPN API error: ' + resp.status);
+    const data = await resp.json();
+    const events = data.events || [];
+
+    events.forEach(ev => {
+      const comp = ev.competitions?.[0];
+      if (!comp) return;
+      // Only completed matches
+      if (!comp.status?.type?.completed) return;
+
+      const teams = comp.competitors || [];
+      if (teams.length !== 2) return;
+
+      const homeTeam = teams.find(t => t.homeAway === 'home');
+      const awayTeam = teams.find(t => t.homeAway === 'away');
+      if (!homeTeam || !awayTeam) return;
+
+      const home = mapTeamName(homeTeam.team.displayName || homeTeam.team.name);
+      const away = mapTeamName(awayTeam.team.displayName || awayTeam.team.name);
+      const hs = parseInt(homeTeam.score);
+      const as = parseInt(awayTeam.score);
+      if (isNaN(hs) || isNaN(as)) return;
+
+      // Detect penalty shootout winner — ESPN marks this via competitor.winner
+      // and/or shootoutScore fields when regulation/ET ended level.
+      let pkWinnerSide = null; // 'home' | 'away' | null
+      if (hs === as) {
+        if (homeTeam.winner === true) pkWinnerSide = 'home';
+        else if (awayTeam.winner === true) pkWinnerSide = 'away';
+        else if (homeTeam.shootoutScore !== undefined && awayTeam.shootoutScore !== undefined) {
+          const hss = parseInt(homeTeam.shootoutScore), ass = parseInt(awayTeam.shootoutScore);
+          if (!isNaN(hss) && !isNaN(ass)) {
+            if (hss > ass) pkWinnerSide = 'home';
+            else if (ass > hss) pkWinnerSide = 'away';
+          }
+        }
+      }
+
+      if (applyMatchResult(home, away, hs, as)) {
+        updated++;
+      } else {
+        // Try knockout match
+        const allKO = [...BRACKET.r32,...BRACKET.r16,...BRACKET.qf,...BRACKET.sf,...BRACKET.final,...BRACKET.third];
+        const koMatch = allKO.find(m => {
+          const { t1, t2 } = getTeamsForMatch(m);
+          return (t1===home && t2===away) || (t1===away && t2===home);
+        });
+        if (koMatch) {
+          if (!results.knockout) results.knockout = {};
+          const { t1, t2 } = getTeamsForMatch(koMatch);
+          const koEntry = t1===home
+            ? { t1, t2, s1:hs, s2:as }
+            : { t1, t2, s1:as, s2:hs };
+          if (pkWinnerSide) {
+            koEntry.pw = pkWinnerSide === 'home' ? home : away;
+          }
+          results.knockout[koMatch.id] = koEntry;
+          updated++;
+        }
+      }
+    });
+
+    if (updated > 0) {
+      // Auto-sync derived knockout tiers
+      const derived = deriveKnockoutResults();
+      if (derived.top8.length) results.top8 = derived.top8;
+      if (derived.top4.length) results.top4 = derived.top4;
+      if (derived.finalists.length) results.finalists = derived.finalists;
+      if (derived.champion) results.champion = derived.champion;
+      await saveResults();
+      renderScoring();
+      setSyncStatus('ok', `✓ ${updated} match results fetched`);
+      showToast(`${updated} results updated! ✓`);
+    } else {
+      setSyncStatus('ok', '✓ No new completed matches found');
+      showToast('No new completed matches yet');
+    }
+  } catch (err) {
+    console.error('Fetch error:', err);
+    setSyncStatus('error', '✗ ' + err.message);
+    showToast('Fetch failed: ' + err.message);
+  }
+}
+
+window.fetchAPIResults = fetchAPIResults;
+
+// =====================================================
+// SCORING (anyone can enter results)
+// =====================================================
+function renderScoring() {
+  loadKOResults(); // ensure koResults is current before getTeamsForMatch calls
+  const r = results;
+
+  document.getElementById('score').innerHTML = `
+    ${playerBanner()}
+    <div class="card">
+      <div class="card-title">Score Results</div>
+      <div class="card-sub">Enter scores manually or auto-fetch from ESPN</div>
+
+      <!-- Auto-fetch section -->
+      <div style="background:rgba(0,0,0,0.2); border:1px solid var(--card-border); border-radius:10px; padding:14px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+            <span style="font-size:14px;">⚡</span>
+            <span style="font-size:13px; font-weight:500;">Auto-fetch results</span>
+          </div>
+          <div style="font-size:11px; color:var(--muted);">Pulls completed match scores from ESPN — no API key needed!</div>
+        </div>
+        <button class="btn btn-gold" onclick="window.fetchAPIResults()" style="padding:10px 20px; font-size:13px; white-space:nowrap;">
+          🔄 Fetch Results
+        </button>
+      </div>
+
+      <div class="admin-section">
+        <div onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'; this.querySelector('.toggle-arrow').textContent=this.nextElementSibling.style.display==='none'?'▶':'▼'" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between;">
+          <h3 style="margin:0;">Group Stage Matches</h3>
+          <span style="font-size:12px; color:var(--muted);"><span class="toggle-arrow">▶</span> show/hide</span>
+        </div>
+        <div style="display:none;">
+        <div style="font-size:12px; color:var(--muted); margin:12px 0;">Enter match scores — standings auto-calculate. 1st & 2nd update automatically.</div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:12px;">
+        ${GROUP_KEYS.map(g => {
+          const matches = getGroupMatches(g);
+          const mr = (r.matches||{})[g] || [];
+          const { sorted, stats } = calcGroupStandings(g, mr);
+          const allPlayed = matches.every((_, i) => mr[i] && mr[i].h !== '' && mr[i].a !== '' && mr[i].h !== undefined && mr[i].a !== undefined);
+
+          return `<div class="group-block">
+            <div class="group-block-header">
+              <span>Group ${g}</span>
+              ${allPlayed ? '<span style="font-size:11px; color:#80f0a0;">✓ Complete</span>' : `<span style="font-size:11px; color:var(--muted);">${mr.filter(m => m && m.h !== '' && m.h !== undefined).length}/6</span>`}
+            </div>
+            ${matches.map((m, i) => {
+              const res = mr[i] || {};
+              return `<div class="match-result-row">
+                <div class="match-team right">${m[0]}</div>
+                <input class="score-input" type="number" min="0" max="99" value="${res.h ?? ''}" onchange="window.setMatchScore('${g}',${i},'h',this.value)" placeholder="-">
+                <span class="score-dash">:</span>
+                <input class="score-input" type="number" min="0" max="99" value="${res.a ?? ''}" onchange="window.setMatchScore('${g}',${i},'a',this.value)" placeholder="-">
+                <div class="match-team">${m[1]}</div>
+              </div>`;
+            }).join('')}
+            <div class="standings-mini">
+              <table>
+                <thead><tr><th></th><th>Team</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
+                <tbody>
+                  ${sorted.map((t, pos) => `<tr class="pos-${pos+1}">
+                    <td style="color:var(--muted);">${pos+1}</td>
+                    <td style="text-align:left; ${pos<2 ? 'font-weight:600;' : ''}">${t}</td>
+                    <td>${stats[t].w}</td><td>${stats[t].d}</td><td>${stats[t].l}</td>
+                    <td>${stats[t].gd > 0 ? '+' : ''}${stats[t].gd}</td>
+                    <td style="font-weight:700;">${stats[t].pts}</td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+        }).join('')}
+        </div>
+        </div>
+      </div>
+
+      <hr>
+
+      <div class="admin-section">
+        <h3>Knockout Results</h3>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">Enter knockout match scores (90-min/ET) — if tied, select the penalty-shootout winner below. Winners flow into the Bracket tab automatically.</div>
+        ${['r32','r16','qf','sf','final'].map(roundKey => {
+          const roundLabel = {r32:'Round of 32',r16:'Round of 16',qf:'Quarter-finals',sf:'Semi-finals',final:'Final'}[roundKey];
+          const matches = BRACKET[roundKey];
+          return `<div style="margin-bottom:16px;">
+            <div class="badge badge-blue">${roundLabel}</div>
+            ${matches.map(m => {
+              const { t1, t2 } = getTeamsForMatch(m);
+              const kr = (results.knockout||{})[m.id] || {};
+              const isTied = kr.s1 !== undefined && kr.s2 !== undefined && kr.s1 !== '' && kr.s2 !== '' && Number(kr.s1) === Number(kr.s2);
+              return `<div style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.04);">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap;">
+                  <span style="font-size:11px; color:var(--muted); min-width:40px;">${m.d}</span>
+                  <span class="match-team right" style="flex:1; font-size:12px; text-align:right;">${t1}</span>
+                  <input class="score-input" type="number" min="0" max="99" value="${kr.s1 ?? ''}" onchange="window.setKOResult(${m.id},'${t1}','${t2}','s1',this.value)" placeholder="-" style="width:36px;">
+                  <span class="score-dash">:</span>
+                  <input class="score-input" type="number" min="0" max="99" value="${kr.s2 ?? ''}" onchange="window.setKOResult(${m.id},'${t1}','${t2}','s2',this.value)" placeholder="-" style="width:36px;">
+                  <span class="match-team" style="flex:1; font-size:12px;">${t2}</span>
+                </div>
+                ${isTied && t1!=='TBD' && t2!=='TBD' ? `
+                <div style="display:flex; align-items:center; gap:8px; margin-top:6px; padding:6px 8px; background:rgba(240,192,64,0.08); border-radius:6px;">
+                  <span style="font-size:10px; color:var(--gold);">⚽ PK Winner:</span>
+                  <select onchange="window.setKOPenaltyWinner(${m.id},this.value)" style="font-size:11px; padding:3px 6px;">
+                    <option value="" ${!kr.pw?'selected':''}>— Select —</option>
+                    <option value="${t1}" ${kr.pw===t1?'selected':''}>${t1}</option>
+                    <option value="${t2}" ${kr.pw===t2?'selected':''}>${t2}</option>
+                  </select>
+                  ${kr.pw ? `<span style="font-size:10px; color:#80f0a0;">✓ ${kr.pw} advances</span>` : `<span style="font-size:10px; color:var(--muted);">Required to advance</span>`}
+                </div>` : ''}
+              </div>`;
+            }).join('')}
+          </div>`;
+        }).join('')}
+      </div>
+
+      <hr>
+
+      <div class="admin-section">
+        <h3>Auto-calculated from Knockout Results</h3>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">
+          Top 8 / Top 4 / Finalists / Champion are derived automatically from the knockout scores above — no manual entry needed.
+        </div>
+        ${(() => {
+          // Derive all tiers from bracket results
+          const qfWinners = BRACKET.qf.map(m => getMatchWinner(m.id)).filter(Boolean);
+          const sfWinners = BRACKET.sf.map(m => getMatchWinner(m.id)).filter(Boolean);
+          const finalWinner = getMatchWinner(BRACKET.final[0].id);
+          const r16Winners = BRACKET.r16.map(m => getMatchWinner(m.id)).filter(Boolean);
+          const r32Winners = BRACKET.r32.map(m => getMatchWinner(m.id)).filter(Boolean);
+
+          // Top 8 = QF participants (winners of R16)
+          const top8 = r16Winners.length > 0 ? r16Winners : [];
+          // Top 4 = SF participants (winners of QF)
+          const top4 = qfWinners.length > 0 ? qfWinners : [];
+          // Finalists = Final participants (winners of SF)
+          const finalists = sfWinners.length > 0 ? sfWinners : [];
+          const champion = finalWinner || '';
+
+          // Sync auto-calculated values into results object
+          if (top8.length > 0) results.top8 = top8;
+          if (top4.length > 0) results.top4 = top4;
+          if (finalists.length > 0) results.finalists = finalists;
+          if (champion) results.champion = champion;
+
+          function tierRow(label, pts, teams, total) {
+            return `<div style="padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.04);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:13px; font-weight:500;">${label}</span>
+                <span style="font-size:11px; color:var(--gold);">${pts} pts each</span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                ${teams.length > 0
+                  ? teams.map(t => `<span style="background:rgba(128,240,160,0.12); border:1px solid rgba(128,240,160,0.3); border-radius:6px; padding:3px 10px; font-size:12px; color:#80f0a0;">${t}</span>`).join('')
+                  : Array(total).fill(0).map(() => `<span style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:3px 10px; font-size:12px; color:var(--muted); font-style:italic;">TBD</span>`).join('')}
+              </div>
+            </div>`;
+          }
+
+          return tierRow('🏆 Champion', 25, champion ? [champion] : [], 1)
+            + tierRow('🥈 Finalists (Top 2)', 15, finalists, 2)
+            + tierRow('🔥 Semi-finalists (Top 4)', 10, top4, 4)
+            + tierRow('⚔️ Quarter-finalists (Top 8)', 4, top8, 8);
+        })()}
+      </div>
+    </div>
+  `;
+}
+
+window.setResult = function(key, val) { results[key] = val; debounceResultsSave(); };
+window.setResultArr = function(key, idx, val) { if(!results[key]) results[key]=[]; results[key][idx]=val; debounceResultsSave(); };
+window.setResultGroup1st = function(g, val) { if(!results.group1st) results.group1st={}; results.group1st[g]=val; debounceResultsSave(); };
+window.setResultGroup2nd = function(g, val) { if(!results.group2nd) results.group2nd={}; results.group2nd[g]=val; debounceResultsSave(); };
+window.setMatchScore = function(g, matchIdx, side, val) {
+  if (!results.matches) results.matches = {};
+  if (!results.matches[g]) results.matches[g] = [];
+  if (!results.matches[g][matchIdx]) results.matches[g][matchIdx] = {};
+  results.matches[g][matchIdx][side] = val === '' ? '' : parseInt(val);
+  // Auto-calculate group1st and group2nd from standings
+  const { sorted } = calcGroupStandings(g, results.matches[g]);
+  const matches = getGroupMatches(g);
+  const mr = results.matches[g] || [];
+  const allPlayed = matches.every((_, i) => mr[i] && mr[i].h !== '' && mr[i].a !== '' && mr[i].h !== undefined && mr[i].a !== undefined);
+  if (allPlayed) {
+    if (!results.group1st) results.group1st = {};
+    if (!results.group2nd) results.group2nd = {};
+    results.group1st[g] = sorted[0];
+    results.group2nd[g] = sorted[1];
+  }
+  debounceResultsSave();
+  renderScoring();
+};
+
+// Derive current knockout tier results from bracket
+function deriveKnockoutResults() {
+  const koR = results.knockout || {};
+  // Helper: get match winner using koR directly (avoids closure over stale koResults)
+  function winner(matchId) {
+    const r = koR[matchId];
+    if (!r || r.s1 === undefined || r.s2 === undefined) return null;
+    if (r.s1 > r.s2) return r.t1;
+    if (r.s2 > r.s1) return r.t2;
+    return r.pw || null;
+  }
+  function loser(matchId) {
+    const w = winner(matchId);
+    const r = koR[matchId];
+    if (!w || !r) return null;
+    return w === r.t1 ? r.t2 : r.t1;
+  }
+  // QF participants = winners of R16
+  const top8 = BRACKET.r16.map(m => winner(m.id)).filter(Boolean);
+  // SF participants = winners of QF
+  const top4 = BRACKET.qf.map(m => winner(m.id)).filter(Boolean);
+  // Finalists = winners of SF
+  const finalists = BRACKET.sf.map(m => winner(m.id)).filter(Boolean);
+  // Champion = winner of Final
+  const champion = winner(BRACKET.final[0].id) || '';
+  return { top8, top4, finalists, champion };
+}
+
+window.setKOResult = function(matchId, t1, t2, side, val) {
+  if (!results.knockout) results.knockout = {};
+  if (!results.knockout[matchId]) results.knockout[matchId] = { t1, t2 };
+  results.knockout[matchId].t1 = t1;
+  results.knockout[matchId].t2 = t2;
+  results.knockout[matchId][side] = val === '' ? undefined : parseInt(val);
+  // If scores no longer tie, clear any stale PK winner
+  const kr = results.knockout[matchId];
+  if (kr.s1 === undefined || kr.s2 === undefined || Number(kr.s1) !== Number(kr.s2)) {
+    delete kr.pw;
+  }
+  // Auto-sync derived tiers into results before saving
+  const derived = deriveKnockoutResults();
+  if (derived.top8.length) results.top8 = derived.top8;
+  if (derived.top4.length) results.top4 = derived.top4;
+  if (derived.finalists.length) results.finalists = derived.finalists;
+  if (derived.champion) results.champion = derived.champion;
+  debounceResultsSave();
+  renderScoring();
+};
+
+window.setKOPenaltyWinner = function(matchId, winner) {
+  if (!results.knockout) results.knockout = {};
+  if (!results.knockout[matchId]) results.knockout[matchId] = {};
+  results.knockout[matchId].pw = winner || undefined;
+  // Auto-sync derived tiers into results before saving
+  const derived = deriveKnockoutResults();
+  if (derived.top8.length) results.top8 = derived.top8;
+  if (derived.top4.length) results.top4 = derived.top4;
+  if (derived.finalists.length) results.finalists = derived.finalists;
+  if (derived.champion) results.champion = derived.champion;
+  debounceResultsSave();
+  renderScoring();
+};
+
+// =====================================================
+// LEADERBOARD
+// =====================================================
+function calculateScore(playerName) {
+  const picks = allPicks[playerName] || emptyPicks();
+  // Always use the latest auto-derived values
+  const derived = deriveKnockoutResults();
+  const effectiveTop8 = derived.top8.length > 0 ? derived.top8 : (results.top8 || []);
+  const effectiveTop4 = derived.top4.length > 0 ? derived.top4 : (results.top4 || []);
+  const effectiveFinalists = derived.finalists.length > 0 ? derived.finalists : (results.finalists || []);
+  const effectiveChampion = derived.champion || results.champion || '';
+  const r = results;
+  let pts = 0;
+
+  // Champion: 25 pts
+  if (effectiveChampion && picks.champion === effectiveChampion) pts += 25;
+  // Finalists: 15 pts each
+  (picks.finalists||[]).forEach(t => { if (t && effectiveFinalists.includes(t)) pts += 15; });
+  // Top 4: 10 pts each
+  (picks.top4||[]).forEach(t => { if (t && effectiveTop4.includes(t)) pts += 10; });
+  // Top 8: 4 pts each
+  (picks.top8||[]).forEach(t => { if (t && effectiveTop8.includes(t)) pts += 4; });
+  // Group 1st: 3 pts each
+  GROUP_KEYS.forEach(g => { if ((r.group1st||{})[g] && (picks.group1st||{})[g] === r.group1st[g]) pts += 3; });
+  // Group 2nd: 3 pts each
+  GROUP_KEYS.forEach(g => { if ((r.group2nd||{})[g] && (picks.group2nd||{})[g] === r.group2nd[g]) pts += 3; });
+  // Bonus bets
+  BONUS_BETS.forEach(b => {
+    const pVal = (picks.bonus||{})[b.id];
+    const rVal = (r.bonus||{})[b.id];
+    if (pVal && rVal && pVal.toLowerCase().trim() === rVal.toLowerCase().trim()) pts += b.pts;
+  });
+  return pts;
+}
+
+function renderLeaderboard() {
+  const scored = PLAYERS.map((name, idx) => ({ name, score: calculateScore(name), idx })).sort((a,b) => b.score - a.score);
+  const maxScore = Math.max(...scored.map(s => s.score), 1);
+  const derived = deriveKnockoutResults();
+  const effTop8      = derived.top8.length      ? derived.top8      : (results.top8      || []);
+  const effTop4      = derived.top4.length      ? derived.top4      : (results.top4      || []);
+  const effFinalists = derived.finalists.length ? derived.finalists : (results.finalists || []);
+  const effChampion  = derived.champion         || results.champion  || '';
+
+  // ── helper: ✓/✗/? badge ──────────────────────────────
+  function badge(state) {
+    if (state === 'correct') return '<span style="color:#80f0a0;font-size:11px;">✓</span>';
+    if (state === 'wrong')   return '<span style="color:#f08080;font-size:11px;">✗</span>';
+    return '<span style="color:rgba(255,255,255,0.2);font-size:11px;">·</span>';
+  }
+
+  // ── helper: cell for a team name with ✓/✗/? ─────────
+  function teamCell(team, isCorrect, isKnown) {
+    if (!team) return '<td style="color:rgba(255,255,255,0.2);text-align:center;">—</td>';
+    const state = !isKnown ? 'pending' : isCorrect ? 'correct' : 'wrong';
+    const col = state === 'correct' ? '#80f0a0' : state === 'wrong' ? 'rgba(255,255,255,0.35)' : 'var(--cream)';
+    return `<td style="text-align:center;padding:4px 6px;">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:1px;">
+        ${badge(state)}
+        <span style="font-size:11px;color:${col};white-space:nowrap;">${team}</span>
+      </div>
+    </td>`;
+  }
+
+  // ── section header row ────────────────────────────────
+  function sectionRow(label, pts, colspan) {
+    return `<tr>
+      <td colspan="${colspan}" style="background:rgba(240,192,64,0.08);padding:8px 10px;font-family:'Bebas Neue',sans-serif;font-size:12px;color:var(--gold);letter-spacing:0.08em;border-top:1px solid rgba(255,255,255,0.08);">
+        ${label} <span style="font-size:10px;font-family:inherit;color:var(--muted);letter-spacing:0;">${pts}</span>
+      </td>
+    </tr>`;
+  }
+
+  const n = PLAYERS.length;
+  const colspan = n + 1;
+
+  // ── Champion row ──────────────────────────────────────
+  const champRow = `<tr>
+    <td style="font-size:11px;color:var(--muted);white-space:nowrap;padding:6px 10px;">🏆 Champion</td>
+    ${PLAYERS.map(name => {
+      const p = (allPicks[name] || emptyPicks()).champion || '';
+      return teamCell(p, p === effChampion, !!effChampion);
+    }).join('')}
+  </tr>`;
+
+  // ── Finalists rows ────────────────────────────────────
+  const finRows = [0,1].map(i => `<tr>
+    <td style="font-size:11px;color:var(--muted);white-space:nowrap;padding:5px 10px;">🥈 Finalist ${i+1}</td>
+    ${PLAYERS.map(name => {
+      const pick = ((allPicks[name] || emptyPicks()).finalists || [])[i] || '';
+      return teamCell(pick, effFinalists.includes(pick), effFinalists.length > 0);
+    }).join('')}
+  </tr>`).join('');
+
+  // ── Top 4 rows ────────────────────────────────────────
+  const top4Rows = [0,1,2,3].map(i => `<tr>
+    <td style="font-size:11px;color:var(--muted);white-space:nowrap;padding:5px 10px;">🔥 Top 4 · ${i+1}</td>
+    ${PLAYERS.map(name => {
+      const pick = ((allPicks[name] || emptyPicks()).top4 || [])[i] || '';
+      return teamCell(pick, effTop4.includes(pick), effTop4.length > 0);
+    }).join('')}
+  </tr>`).join('');
+
+  // ── Top 8 rows ────────────────────────────────────────
+  const top8Rows = [0,1,2,3,4,5,6,7].map(i => `<tr>
+    <td style="font-size:11px;color:var(--muted);white-space:nowrap;padding:5px 10px;">⚔️ Top 8 · ${i+1}</td>
+    ${PLAYERS.map(name => {
+      const pick = ((allPicks[name] || emptyPicks()).top8 || [])[i] || '';
+      return teamCell(pick, effTop8.includes(pick), effTop8.length > 0);
+    }).join('')}
+  </tr>`).join('');
+
+  // ── Group picks ───────────────────────────────────────
+  const groupRows = GROUP_KEYS.map(g => {
+    const r1 = (results.group1st||{})[g];
+    const r2 = (results.group2nd||{})[g];
+    return `
+    <tr>
+      <td style="font-size:11px;color:var(--muted);padding:5px 10px 2px;white-space:nowrap;">Grp ${g} 🥇1st</td>
+      ${PLAYERS.map(name => {
+        const pick = ((allPicks[name]||emptyPicks()).group1st||{})[g]||'';
+        return teamCell(pick, pick===r1, !!r1);
+      }).join('')}
+    </tr>
+    <tr>
+      <td style="font-size:11px;color:var(--muted);padding:2px 10px 5px;white-space:nowrap;">Grp ${g} 🥈2nd</td>
+      ${PLAYERS.map(name => {
+        const pick = ((allPicks[name]||emptyPicks()).group2nd||{})[g]||'';
+        return teamCell(pick, pick===r2, !!r2);
+      }).join('')}
+    </tr>`;
+  }).join('');
+
+  // ── Score summary row ──────────────────────────────────
+  const scoreRow = `<tr style="background:rgba(0,0,0,0.2);">
+    <td style="font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--gold);padding:10px;">Total Pts</td>
+    ${PLAYERS.map((name,i) => {
+      const s = scored.find(p=>p.name===name);
+      const rank = scored.indexOf(s)+1;
+      return `<td style="text-align:center;padding:6px;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:${PLAYER_COLORS[i]};">${s.score}</div>
+        <div style="font-size:9px;color:var(--muted);">#${rank}</div>
+      </td>`;
+    }).join('')}
+  </tr>`;
+
+  document.getElementById('table').innerHTML = `
+    ${playerBanner()}
+    <div class="card">
+      <div class="card-title">Leaderboard</div>
+      <div class="card-sub">Live standings — synced across all devices</div>
+      <table class="scoreboard-table">
+        <thead><tr><th>#</th><th>Player</th><th>Points</th><th style="width:30%"></th></tr></thead>
+        <tbody>
+          ${scored.map((p, rank) => `
+            <tr class="rank-${rank+1}">
+              <td><span class="rank-num">${rank+1}</span></td>
+              <td style="font-weight:500; color:${PLAYER_COLORS[p.idx]}">${p.name}</td>
+              <td><span class="player-score-big">${p.score}</span></td>
+              <td>
+                <div class="score-bar-wrap">
+                  <div class="score-bar" style="width:${Math.round(p.score/maxScore*100)}%; background:${PLAYER_COLORS[p.idx]};"></div>
+                </div>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="padding:16px 8px;">
+      <div class="card-title" style="padding:0 8px;">Pick Comparison</div>
+      <div class="card-sub" style="padding:0 8px 12px;">✓ = correct · ✗ = wrong · · = pending</div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <thead>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.1);">
+              <th style="text-align:left;padding:6px 10px;font-size:10px;color:var(--muted);font-weight:400;white-space:nowrap;min-width:110px;">Category</th>
+              ${PLAYERS.map((n,i)=>`<th style="text-align:center;padding:6px 4px;font-size:12px;color:${PLAYER_COLORS[i]};min-width:72px;">${n}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${scoreRow}
+            ${sectionRow('🏆 Champion · 25 pts', '', colspan)}
+            ${champRow}
+            ${sectionRow('🥈 Finalists · 15 pts each', '', colspan)}
+            ${finRows}
+            ${sectionRow('🔥 Top 4 · 10 pts each', '', colspan)}
+            ${top4Rows}
+            ${sectionRow('⚔️ Top 8 · 4 pts each', '', colspan)}
+            ${top8Rows}
+            ${sectionRow('📊 Group Stage · 3 pts each', '', colspan)}
+            ${groupRows}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:8px;">
+      <button class="btn btn-outline" onclick="window.refreshData()">🔄 Refresh data</button>
+    </div>
+  `;
+}
+
+window.refreshData = async function() {
+  await loadFromDB();
+  renderLeaderboard();
+  showToast('Data refreshed! ✓');
+};
+
+// =====================================================
+// TOAST
+// =====================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>
